@@ -1,0 +1,37 @@
+name: K-AC mock — kacNumber 형식 가드 (< 4자) + 정상 검증
+description: |
+  K-AC 번호가 비어 있거나 짧으면 NOT_FOUND.
+  4자 이상의 정상 번호이면 VERIFIED + 분류 정보 반환.
+requires: [kac-mock]
+tags: [p0, aml, kac, regulation]
+
+steps:
+  - label: 빈 K-AC 번호 → NOT_FOUND
+    act:
+      plugin: aml
+      driver: kac-verify-gp
+      payload: { userId: "u1", kacNumber: "", legalName: "테스트" }
+    capture: r1
+    assert:
+      - { type: equals, source: $captures.r1.status, value: NOT_FOUND, label: 빈 입력 NOT_FOUND }
+      - { type: equals, source: $captures.r1.hasExternalRef, value: false, label: externalRef null }
+
+  - label: 짧은 번호 → NOT_FOUND
+    act:
+      plugin: aml
+      driver: kac-verify-gp
+      payload: { userId: "u2", kacNumber: "AB1", legalName: "테스트" }
+    capture: r2
+    assert:
+      - { type: equals, source: $captures.r2.status, value: NOT_FOUND, label: 3자 이하 NOT_FOUND }
+
+  - label: 정상 번호 → VERIFIED + 분류
+    act:
+      plugin: aml
+      driver: kac-verify-gp
+      payload: { userId: "u3", kacNumber: "KAC-PROBE-001", legalName: "테스트" }
+    capture: r3
+    assert:
+      - { type: equals, source: $captures.r3.status, value: VERIFIED, label: VERIFIED }
+      - { type: gt, source: $captures.r3.classifications.length, value: 0, label: 분류 정보 ≥ 1 }
+      - { type: equals, source: $captures.r3.hasExternalRef, value: true, label: externalRef 존재 }

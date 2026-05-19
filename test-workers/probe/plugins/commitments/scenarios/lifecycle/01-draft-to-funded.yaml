@@ -1,0 +1,78 @@
+name: Commitment 라이프사이클 — DRAFT → SIGNED → FUNDED + raisedAmount 증가
+description: |
+  PRD v0.3 출자 흐름의 핵심 라이프사이클을 통합 검증.
+  - DRAFT 생성 (minCheck~maxCheck 통과)
+  - SIGNED 전이 (signedAt 설정)
+  - FUNDED 전이 + Fund.raisedAmount += amount
+requires: [commitment-lifecycle, commitment-raised-sum]
+tags: [p0, commitments, integration, e2e]
+
+setup:
+  - { plugin: commitments, type: cleanup-commitments }
+  - { plugin: commitments, type: commit-gp-fixture }
+  - { plugin: commitments, type: commit-lp-fixtures, config: { count: 1 } }
+  - { plugin: commitments, type: raising-fund-fixture, as: fund }
+
+steps:
+  - label: DRAFT 생성 — LP0이 1억 약정
+    act:
+      plugin: commitments
+      driver: create-draft
+      payload:
+        fundSlug: probe-commitment-fund-slug
+        lpEmail: probe-commit-lp-0@igotfund.local
+        amountKrw: 100000000
+    capture: draft
+    assert:
+      - { type: equals, source: $captures.draft.ok, value: true, label: DRAFT 생성 OK }
+      - { type: equals, source: $captures.draft.status, value: DRAFT, label: status=DRAFT }
+
+  - label: DRAFT → SIGNED 전이
+    act:
+      plugin: commitments
+      driver: mark-signed
+      payload:
+        commitmentId: $captures.draft.commitmentId
+        lpEmail: probe-commit-lp-0@igotfund.local
+    capture: signed
+    assert:
+      - { type: equals, source: $captures.signed.ok, value: true, label: SIGNED OK }
+      - { type: equals, source: $captures.signed.status, value: SIGNED, label: status=SIGNED }
+      - { type: equals, source: $captures.signed.signedAtPresent, value: true, label: signedAt 설정 }
+
+  - label: SIGNED → FUNDED 전이 + raisedAmount 증가
+    act:
+      plugin: commitments
+      driver: mark-funded
+      payload:
+        commitmentId: $captures.draft.commitmentId
+        lpEmail: probe-commit-lp-0@igotfund.local
+    capture: funded
+    assert:
+      - { type: equals, source: $captures.funded.status, value: FUNDED, label: status=FUNDED }
+      - { type: equals, source: $captures.funded.fundedAtPresent, value: true, label: fundedAt 설정 }
+      - { type: equals, source: $captures.funded.raisedAmount, value: 100000000, label: raisedAmount += 1억 }
+
+  - label: 최종 commitment DB 상태 확인
+    inspect:
+      plugin: commitments
+      inspector: get-commitment
+      payload: { commitmentId: $captures.draft.commitmentId }
+    capture: row
+    assert:
+      - { type: equals, source: $captures.row.status, value: FUNDED, label: row.status=FUNDED }
+      - { type: equals, source: $captures.row.signedAtPresent, value: true, label: row.signedAt 보존 }
+      - { type: equals, source: $captures.row.fundedAtPresent, value: true, label: row.fundedAt 보존 }
+      - { type: equals, source: $captures.row.amount, value: 100000000, label: amount 보존 }
+
+  - label: Fund raisedAmount DB 확인
+    inspect:
+      plugin: commitments
+      inspector: get-fund-raised-amount
+      payload: { fundSlug: probe-commitment-fund-slug }
+    capture: fundRow
+    assert:
+      - { type: equals, source: $captures.fundRow.raised, value: 100000000, label: Fund.raisedAmount=1억 }
+
+teardown:
+  - { plugin: commitments, type: cleanup-commitments }

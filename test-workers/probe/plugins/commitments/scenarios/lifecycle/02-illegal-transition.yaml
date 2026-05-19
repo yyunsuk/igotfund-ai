@@ -1,0 +1,48 @@
+name: Commitment — DRAFT 아닌 상태에서 sign 시도 시 거부
+description: |
+  signed 이후 다시 sign 시도하면 Prisma update where 조건이 일치하지 않아 P2025 → ok=false.
+  status 머신 일관성 검증.
+requires: [commitment-lifecycle]
+tags: [p0, commitments, state-machine]
+
+setup:
+  - { plugin: commitments, type: cleanup-commitments }
+  - { plugin: commitments, type: commit-gp-fixture }
+  - { plugin: commitments, type: commit-lp-fixtures, config: { count: 1 } }
+  - { plugin: commitments, type: raising-fund-fixture }
+
+steps:
+  - label: DRAFT 생성
+    act:
+      plugin: commitments
+      driver: create-draft
+      payload:
+        fundSlug: probe-commitment-fund-slug
+        lpEmail: probe-commit-lp-0@igotfund.local
+        amountKrw: 100000000
+    capture: draft
+
+  - label: 한 번 sign — OK
+    act:
+      plugin: commitments
+      driver: mark-signed
+      payload:
+        commitmentId: $captures.draft.commitmentId
+        lpEmail: probe-commit-lp-0@igotfund.local
+    capture: s1
+    assert:
+      - { type: equals, source: $captures.s1.ok, value: true, label: 첫 sign OK }
+
+  - label: 두 번째 sign — 거부 (이미 SIGNED)
+    act:
+      plugin: commitments
+      driver: mark-signed
+      payload:
+        commitmentId: $captures.draft.commitmentId
+        lpEmail: probe-commit-lp-0@igotfund.local
+    capture: s2
+    assert:
+      - { type: equals, source: $captures.s2.ok, value: false, label: 두 번째 sign 거부 }
+
+teardown:
+  - { plugin: commitments, type: cleanup-commitments }

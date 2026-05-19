@@ -1,0 +1,19 @@
+name: 청약권유 — 일반 텍스트는 통과
+description: |
+  scanSuasionText가 일반 안내문에 대해 issues=0, ok=true를 반환해야 한다.
+  false positive로 결성이 차단되면 GP UX 손상.
+requires: [solicitation-scan]
+tags: [p0, suasion]
+
+steps:
+  - label: 일반 안내문 스캔
+    act:
+      plugin: fund-formation
+      driver: scan-suasion
+      payload:
+        text: "본 펀드는 AI Agent 도메인 분산투자 조합입니다. 약정·환매 제한은 약정서를 참고하세요."
+    capture: scan
+    assert:
+      - { type: equals, source: $captures.scan.riskScore, value: 0, label: riskScore=0 }
+      - { type: equals, source: $captures.scan.ok, value: true, label: ok=true }
+      - { type: equals, source: $captures.scan.issues.length, value: 0, label: issues=0 }

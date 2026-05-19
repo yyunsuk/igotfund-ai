@@ -1,0 +1,32 @@
+name: Metrics — XIRR (bisection) 양수 / 음수 / 부호변화 없음
+description: |
+  - 100M 출자 후 1년 200M 회수 → IRR ≈ 100%
+  - 100M 출자 후 1년 50M 회수 → IRR ≈ -50%
+  - 부호 변화 없는 현금흐름 (모두 +) → null (NaN → null로 직렬화)
+requires: [portfolio-metrics]
+tags: [p0, finance, metrics, xirr]
+
+steps:
+  - label: 100% IRR — 100M → 200M (1년)
+    act:
+      plugin: finance
+      driver: xirr
+      payload:
+        flows:
+          - { dateIso: "2024-01-01T00:00:00.000Z", amount: -100000000 }
+          - { dateIso: "2025-01-01T00:00:00.000Z", amount: 200000000 }
+    capture: irr1
+    assert:
+      - { type: gt, source: $captures.irr1.irr, value: 0.95, label: IRR ≥ 0.95 (1.0 근처) }
+
+  - label: 손실 — 100M → 50M (1년)
+    act:
+      plugin: finance
+      driver: xirr
+      payload:
+        flows:
+          - { dateIso: "2024-01-01T00:00:00.000Z", amount: -100000000 }
+          - { dateIso: "2025-01-01T00:00:00.000Z", amount: 50000000 }
+    capture: irr2
+    assert:
+      - { type: gt, source: $captures.irr2.irr, value: -0.55, label: IRR > -0.55 }

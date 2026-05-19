@@ -1,0 +1,5453 @@
+{
+  "summary": {
+    "results": [
+      {
+        "scenario": {
+          "name": "F1 진단 — Mature 분류 (매출+법인+월매출 ≥ 5M)",
+          "description": "매출 + 법인 + 월매출 5M 이상이면 Mature로 분류 (fitScore=92).\nrecommendedRoundType은 자금 규모에 따라 Pre-A 또는 Series A.\n",
+          "requires": [
+            "diagnose-classify"
+          ],
+          "tags": [
+            "p0",
+            "diagnose",
+            "classification"
+          ],
+          "steps": [
+            {
+              "label": "Mature + 5억 자금 → Pre-A",
+              "act": {
+                "plugin": "founder-diagnose",
+                "driver": "classify-founder",
+                "payload": {
+                  "answers": {
+                    "hasRevenue": true,
+                    "monthlyRevenueKrw": 8000000,
+                    "hasCorp": true,
+                    "hasMvp": true,
+                    "hasTrackRecord": false,
+                    "domain": "AI Agent",
+                    "neededFundingKrw": 500000000
+                  }
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.res.case",
+                  "value": "MATURE",
+                  "label": "case=MATURE"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.res.fitScore",
+                  "value": 92,
+                  "label": "fitScore=92"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.res.recommendedRoundType",
+                  "value": "Pre-A",
+                  "label": "roundType=Pre-A"
+                },
+                {
+                  "type": "gt",
+                  "source": "$captures.res.scenarioCount",
+                  "value": 0,
+                  "label": "scenario 추천"
+                }
+              ],
+              "capture": "res"
+            },
+            {
+              "label": "Mature + 15억 자금 → Series A",
+              "act": {
+                "plugin": "founder-diagnose",
+                "driver": "classify-founder",
+                "payload": {
+                  "answers": {
+                    "hasRevenue": true,
+                    "monthlyRevenueKrw": 10000000,
+                    "hasCorp": true,
+                    "hasMvp": true,
+                    "hasTrackRecord": true,
+                    "domain": "B2B SaaS",
+                    "neededFundingKrw": 1500000000
+                  }
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.res2.case",
+                  "value": "MATURE",
+                  "label": "case=MATURE"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.res2.recommendedRoundType",
+                  "value": "Series A",
+                  "label": "roundType=Series A"
+                }
+              ],
+              "capture": "res2"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "Mature + 5억 자금 → Pre-A",
+            "capture": "res",
+            "output": {
+              "case": "MATURE",
+              "caseLabel": "Mature · 매출 + 法人 + 자본금 충분",
+              "fitScore": 92,
+              "recommendedRoundType": "Pre-A",
+              "reasoningCount": 2,
+              "scenarioCount": 3,
+              "firstScenario": "S1_ETF_MANAGER"
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "case=MATURE",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "MATURE",
+                "actual": "MATURE"
+              },
+              {
+                "type": "equals",
+                "label": "fitScore=92",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 92,
+                "actual": 92
+              },
+              {
+                "type": "equals",
+                "label": "roundType=Pre-A",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "Pre-A",
+                "actual": "Pre-A"
+              },
+              {
+                "type": "gt",
+                "label": "scenario 추천",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "> 0",
+                "actual": 3
+              }
+            ],
+            "passed": true,
+            "durationMs": 0,
+            "skipped": false
+          },
+          {
+            "label": "Mature + 15억 자금 → Series A",
+            "capture": "res2",
+            "output": {
+              "case": "MATURE",
+              "caseLabel": "Mature · 매출 + 法人 + 자본금 충분",
+              "fitScore": 92,
+              "recommendedRoundType": "Series A",
+              "reasoningCount": 2,
+              "scenarioCount": 3,
+              "firstScenario": "S1_ETF_MANAGER"
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "case=MATURE",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "MATURE",
+                "actual": "MATURE"
+              },
+              {
+                "type": "equals",
+                "label": "roundType=Series A",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "Series A",
+                "actual": "Series A"
+              }
+            ],
+            "passed": true,
+            "durationMs": 2,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 6,
+        "passedAssertions": 6,
+        "failedAssertions": 0,
+        "durationMs": 6,
+        "startedAt": "2026-05-18T11:28:13.261Z",
+        "completedAt": "2026-05-18T11:28:13.267Z",
+        "captures": {
+          "res": {
+            "case": "MATURE",
+            "caseLabel": "Mature · 매출 + 法人 + 자본금 충분",
+            "fitScore": 92,
+            "recommendedRoundType": "Pre-A",
+            "reasoningCount": 2,
+            "scenarioCount": 3,
+            "firstScenario": "S1_ETF_MANAGER"
+          },
+          "res2": {
+            "case": "MATURE",
+            "caseLabel": "Mature · 매출 + 法人 + 자본금 충분",
+            "fitScore": 92,
+            "recommendedRoundType": "Series A",
+            "reasoningCount": 2,
+            "scenarioCount": 3,
+            "firstScenario": "S1_ETF_MANAGER"
+          }
+        }
+      },
+      {
+        "scenario": {
+          "name": "F1 진단 — Case A 분류 (매출 有 + 法人 無)",
+          "description": "매출은 있는데 법인이 없으면 Case A (RBI/SAFE 적합).\nrecommendedRoundType=Seed, fitScore=90.\n",
+          "requires": [
+            "diagnose-classify"
+          ],
+          "tags": [
+            "p0",
+            "diagnose",
+            "classification"
+          ],
+          "steps": [
+            {
+              "label": "매출 有 + 법인 無 → Case A",
+              "act": {
+                "plugin": "founder-diagnose",
+                "driver": "classify-founder",
+                "payload": {
+                  "answers": {
+                    "hasRevenue": true,
+                    "monthlyRevenueKrw": 2000000,
+                    "hasCorp": false,
+                    "hasMvp": true,
+                    "hasTrackRecord": false,
+                    "domain": "Solo SaaS",
+                    "neededFundingKrw": 200000000
+                  }
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.res.case",
+                  "value": "A_REVENUE_NO_CORP",
+                  "label": "case=A_REVENUE_NO_CORP"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.res.fitScore",
+                  "value": 90,
+                  "label": "fitScore=90"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.res.recommendedRoundType",
+                  "value": "Seed",
+                  "label": "roundType=Seed"
+                }
+              ],
+              "capture": "res"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "매출 有 + 법인 無 → Case A",
+            "capture": "res",
+            "output": {
+              "case": "A_REVENUE_NO_CORP",
+              "caseLabel": "Case A · 매출 有 + 法人 無",
+              "fitScore": 90,
+              "recommendedRoundType": "Seed",
+              "reasoningCount": 2,
+              "scenarioCount": 3,
+              "firstScenario": "S2_THEME_FUND"
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "case=A_REVENUE_NO_CORP",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "A_REVENUE_NO_CORP",
+                "actual": "A_REVENUE_NO_CORP"
+              },
+              {
+                "type": "equals",
+                "label": "fitScore=90",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 90,
+                "actual": 90
+              },
+              {
+                "type": "equals",
+                "label": "roundType=Seed",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "Seed",
+                "actual": "Seed"
+              }
+            ],
+            "passed": true,
+            "durationMs": 0,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 3,
+        "passedAssertions": 3,
+        "failedAssertions": 0,
+        "durationMs": 0,
+        "startedAt": "2026-05-18T11:28:13.267Z",
+        "completedAt": "2026-05-18T11:28:13.267Z",
+        "captures": {
+          "res": {
+            "case": "A_REVENUE_NO_CORP",
+            "caseLabel": "Case A · 매출 有 + 法人 無",
+            "fitScore": 90,
+            "recommendedRoundType": "Seed",
+            "reasoningCount": 2,
+            "scenarioCount": 3,
+            "firstScenario": "S2_THEME_FUND"
+          }
+        }
+      },
+      {
+        "scenario": {
+          "name": "F1 진단 — Case B 분류 (아이디어 + 트랙레코드, MVP·매출 無)",
+          "description": "매출 X, 법인 X, MVP X, 트랙레코드 O → Case B (conviction 매칭).\nPre-Seed 라운드 권장.\n",
+          "requires": [
+            "diagnose-classify"
+          ],
+          "tags": [
+            "p0",
+            "diagnose",
+            "classification"
+          ],
+          "steps": [
+            {
+              "label": "아이디어 + 트랙 → Case B",
+              "act": {
+                "plugin": "founder-diagnose",
+                "driver": "classify-founder",
+                "payload": {
+                  "answers": {
+                    "hasRevenue": false,
+                    "monthlyRevenueKrw": 0,
+                    "hasCorp": false,
+                    "hasMvp": false,
+                    "hasTrackRecord": true,
+                    "domain": "Cross-domain",
+                    "neededFundingKrw": 50000000
+                  }
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.res.case",
+                  "value": "B_IDEA_TRACK",
+                  "label": "case=B_IDEA_TRACK"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.res.fitScore",
+                  "value": 78,
+                  "label": "fitScore=78"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.res.recommendedRoundType",
+                  "value": "Pre-Seed",
+                  "label": "roundType=Pre-Seed"
+                }
+              ],
+              "capture": "res"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "아이디어 + 트랙 → Case B",
+            "capture": "res",
+            "output": {
+              "case": "B_IDEA_TRACK",
+              "caseLabel": "Case B · 아이디어 + 트랙레코드",
+              "fitScore": 78,
+              "recommendedRoundType": "Pre-Seed",
+              "reasoningCount": 1,
+              "scenarioCount": 3,
+              "firstScenario": "S1_ETF_MANAGER"
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "case=B_IDEA_TRACK",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "B_IDEA_TRACK",
+                "actual": "B_IDEA_TRACK"
+              },
+              {
+                "type": "equals",
+                "label": "fitScore=78",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 78,
+                "actual": 78
+              },
+              {
+                "type": "equals",
+                "label": "roundType=Pre-Seed",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "Pre-Seed",
+                "actual": "Pre-Seed"
+              }
+            ],
+            "passed": true,
+            "durationMs": 0,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 3,
+        "passedAssertions": 3,
+        "failedAssertions": 0,
+        "durationMs": 0,
+        "startedAt": "2026-05-18T11:28:13.267Z",
+        "completedAt": "2026-05-18T11:28:13.267Z",
+        "captures": {
+          "res": {
+            "case": "B_IDEA_TRACK",
+            "caseLabel": "Case B · 아이디어 + 트랙레코드",
+            "fitScore": 78,
+            "recommendedRoundType": "Pre-Seed",
+            "reasoningCount": 1,
+            "scenarioCount": 3,
+            "firstScenario": "S1_ETF_MANAGER"
+          }
+        }
+      },
+      {
+        "scenario": {
+          "name": "F1 진단 — Case C 분류 (MVP + 法人)",
+          "description": "매출 X, MVP O, 법인 O → 표준 Seed 라운드 (Case C, fitScore=85).\n",
+          "requires": [
+            "diagnose-classify"
+          ],
+          "tags": [
+            "p0",
+            "diagnose",
+            "classification"
+          ],
+          "steps": [
+            {
+              "label": "MVP + 법인 → Case C",
+              "act": {
+                "plugin": "founder-diagnose",
+                "driver": "classify-founder",
+                "payload": {
+                  "answers": {
+                    "hasRevenue": false,
+                    "monthlyRevenueKrw": 0,
+                    "hasCorp": true,
+                    "hasMvp": true,
+                    "hasTrackRecord": false,
+                    "domain": "AI Agent",
+                    "neededFundingKrw": 200000000
+                  }
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.res.case",
+                  "value": "C_MVP_CORP",
+                  "label": "case=C_MVP_CORP"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.res.fitScore",
+                  "value": 85,
+                  "label": "fitScore=85"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.res.recommendedRoundType",
+                  "value": "Seed",
+                  "label": "roundType=Seed"
+                }
+              ],
+              "capture": "res"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "MVP + 법인 → Case C",
+            "capture": "res",
+            "output": {
+              "case": "C_MVP_CORP",
+              "caseLabel": "Case C · MVP + 法人 + 자본금 낮음",
+              "fitScore": 85,
+              "recommendedRoundType": "Seed",
+              "reasoningCount": 1,
+              "scenarioCount": 3,
+              "firstScenario": "S1_ETF_MANAGER"
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "case=C_MVP_CORP",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "C_MVP_CORP",
+                "actual": "C_MVP_CORP"
+              },
+              {
+                "type": "equals",
+                "label": "fitScore=85",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 85,
+                "actual": 85
+              },
+              {
+                "type": "equals",
+                "label": "roundType=Seed",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "Seed",
+                "actual": "Seed"
+              }
+            ],
+            "passed": true,
+            "durationMs": 0,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 3,
+        "passedAssertions": 3,
+        "failedAssertions": 0,
+        "durationMs": 0,
+        "startedAt": "2026-05-18T11:28:13.267Z",
+        "completedAt": "2026-05-18T11:28:13.267Z",
+        "captures": {
+          "res": {
+            "case": "C_MVP_CORP",
+            "caseLabel": "Case C · MVP + 法人 + 자본금 낮음",
+            "fitScore": 85,
+            "recommendedRoundType": "Seed",
+            "reasoningCount": 1,
+            "scenarioCount": 3,
+            "firstScenario": "S1_ETF_MANAGER"
+          }
+        }
+      },
+      {
+        "scenario": {
+          "name": "F1 진단 — Fallback (정보 부족 시 낮은 신뢰도)",
+          "description": "매출·MVP·법인·트랙 모두 X → fallback heuristic으로 B_IDEA_TRACK,\n하지만 fitScore=45 (낮은 신뢰도). 위자드 UI는 이 경우에도 \"정보 추가 필요\"\nreasoning을 표시해야 한다.\n",
+          "requires": [
+            "diagnose-classify"
+          ],
+          "tags": [
+            "p0",
+            "diagnose",
+            "classification",
+            "fallback"
+          ],
+          "steps": [
+            {
+              "label": "정보 부족 입력",
+              "act": {
+                "plugin": "founder-diagnose",
+                "driver": "classify-founder",
+                "payload": {
+                  "answers": {
+                    "hasRevenue": false,
+                    "monthlyRevenueKrw": 0,
+                    "hasCorp": false,
+                    "hasMvp": false,
+                    "hasTrackRecord": false,
+                    "domain": "AI Agent",
+                    "neededFundingKrw": 50000000
+                  }
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.res.case",
+                  "value": "B_IDEA_TRACK",
+                  "label": "case=B_IDEA_TRACK (fallback)"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.res.fitScore",
+                  "value": 45,
+                  "label": "낮은 신뢰도"
+                },
+                {
+                  "type": "gt",
+                  "source": "$captures.res.reasoningCount",
+                  "value": 0,
+                  "label": "사유 ≥ 1 (정보 추가 필요)"
+                }
+              ],
+              "capture": "res"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "정보 부족 입력",
+            "capture": "res",
+            "output": {
+              "case": "B_IDEA_TRACK",
+              "caseLabel": "Case B · 아이디어 + 트랙레코드",
+              "fitScore": 45,
+              "recommendedRoundType": "Pre-Seed",
+              "reasoningCount": 1,
+              "scenarioCount": 3,
+              "firstScenario": "S1_ETF_MANAGER"
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "case=B_IDEA_TRACK (fallback)",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "B_IDEA_TRACK",
+                "actual": "B_IDEA_TRACK"
+              },
+              {
+                "type": "equals",
+                "label": "낮은 신뢰도",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 45,
+                "actual": 45
+              },
+              {
+                "type": "gt",
+                "label": "사유 ≥ 1 (정보 추가 필요)",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "> 0",
+                "actual": 1
+              }
+            ],
+            "passed": true,
+            "durationMs": 0,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 3,
+        "passedAssertions": 3,
+        "failedAssertions": 0,
+        "durationMs": 0,
+        "startedAt": "2026-05-18T11:28:13.267Z",
+        "completedAt": "2026-05-18T11:28:13.267Z",
+        "captures": {
+          "res": {
+            "case": "B_IDEA_TRACK",
+            "caseLabel": "Case B · 아이디어 + 트랙레코드",
+            "fitScore": 45,
+            "recommendedRoundType": "Pre-Seed",
+            "reasoningCount": 1,
+            "scenarioCount": 3,
+            "firstScenario": "S1_ETF_MANAGER"
+          }
+        }
+      },
+      {
+        "scenario": {
+          "name": "K-AC 자격 게이트 — 소득·자산 모두 미달 시 차단",
+          "description": "자본시장법 시행령 § 11-2의 적격 LP 자격 (연소득 1억 OR 금융자산 5억) 둘 다 미달이면\nvalidateKAcCriteria는 ok=false, reason=criteria-unmet를 반환한다.\n",
+          "requires": [
+            "kac-criteria"
+          ],
+          "tags": [
+            "p0",
+            "kac",
+            "regulation"
+          ],
+          "steps": [
+            {
+              "label": "미달 입력 — 소득 5천, 자산 2억",
+              "act": {
+                "plugin": "kac",
+                "driver": "validate-kac-criteria",
+                "payload": {
+                  "annualIncomeKrw": 50000000,
+                  "financialAssetsKrw": 200000000
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.result.ok",
+                  "value": false,
+                  "label": "ok=false"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.result.meetsIncome",
+                  "value": false,
+                  "label": "소득 미충족"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.result.meetsAssets",
+                  "value": false,
+                  "label": "자산 미충족"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.result.reason",
+                  "value": "criteria-unmet",
+                  "label": "reason=criteria-unmet"
+                }
+              ],
+              "capture": "result"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "미달 입력 — 소득 5천, 자산 2억",
+            "capture": "result",
+            "output": {
+              "ok": false,
+              "meetsIncome": false,
+              "meetsAssets": false,
+              "reason": "criteria-unmet"
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "ok=false",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": false,
+                "actual": false
+              },
+              {
+                "type": "equals",
+                "label": "소득 미충족",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": false,
+                "actual": false
+              },
+              {
+                "type": "equals",
+                "label": "자산 미충족",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": false,
+                "actual": false
+              },
+              {
+                "type": "equals",
+                "label": "reason=criteria-unmet",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "criteria-unmet",
+                "actual": "criteria-unmet"
+              }
+            ],
+            "passed": true,
+            "durationMs": 0,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 4,
+        "passedAssertions": 4,
+        "failedAssertions": 0,
+        "durationMs": 0,
+        "startedAt": "2026-05-18T11:28:13.267Z",
+        "completedAt": "2026-05-18T11:28:13.267Z",
+        "captures": {
+          "result": {
+            "ok": false,
+            "meetsIncome": false,
+            "meetsAssets": false,
+            "reason": "criteria-unmet"
+          }
+        }
+      },
+      {
+        "scenario": {
+          "name": "K-AC 자격 게이트 — 소득 1억으로 통과",
+          "description": "연소득이 정확히 1억 (경계값) 이상이면 자산이 0이어도 자격 통과해야 한다.\n",
+          "requires": [
+            "kac-criteria"
+          ],
+          "tags": [
+            "p0",
+            "kac",
+            "regulation",
+            "boundary"
+          ],
+          "steps": [
+            {
+              "label": "경계값 통과 — 소득 1억, 자산 0",
+              "act": {
+                "plugin": "kac",
+                "driver": "validate-kac-criteria",
+                "payload": {
+                  "annualIncomeKrw": 100000000,
+                  "financialAssetsKrw": 0
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.result.ok",
+                  "value": true,
+                  "label": "ok=true"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.result.meetsIncome",
+                  "value": true,
+                  "label": "소득 충족"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.result.meetsAssets",
+                  "value": false,
+                  "label": "자산 미충족"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.result.reason",
+                  "value": "meets-income",
+                  "label": "reason=meets-income"
+                }
+              ],
+              "capture": "result"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "경계값 통과 — 소득 1억, 자산 0",
+            "capture": "result",
+            "output": {
+              "ok": true,
+              "meetsIncome": true,
+              "meetsAssets": false,
+              "reason": "meets-income"
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "ok=true",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": true,
+                "actual": true
+              },
+              {
+                "type": "equals",
+                "label": "소득 충족",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": true,
+                "actual": true
+              },
+              {
+                "type": "equals",
+                "label": "자산 미충족",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": false,
+                "actual": false
+              },
+              {
+                "type": "equals",
+                "label": "reason=meets-income",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "meets-income",
+                "actual": "meets-income"
+              }
+            ],
+            "passed": true,
+            "durationMs": 0,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 4,
+        "passedAssertions": 4,
+        "failedAssertions": 0,
+        "durationMs": 0,
+        "startedAt": "2026-05-18T11:28:13.267Z",
+        "completedAt": "2026-05-18T11:28:13.267Z",
+        "captures": {
+          "result": {
+            "ok": true,
+            "meetsIncome": true,
+            "meetsAssets": false,
+            "reason": "meets-income"
+          }
+        }
+      },
+      {
+        "scenario": {
+          "name": "K-AC 자격 게이트 — 자산 5억으로 통과",
+          "description": "금융자산이 정확히 5억 (경계값) 이상이면 소득 0이어도 자격 통과해야 한다.\n",
+          "requires": [
+            "kac-criteria"
+          ],
+          "tags": [
+            "p0",
+            "kac",
+            "regulation",
+            "boundary"
+          ],
+          "steps": [
+            {
+              "label": "경계값 통과 — 소득 0, 자산 5억",
+              "act": {
+                "plugin": "kac",
+                "driver": "validate-kac-criteria",
+                "payload": {
+                  "annualIncomeKrw": 0,
+                  "financialAssetsKrw": 500000000
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.result.ok",
+                  "value": true,
+                  "label": "ok=true"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.result.meetsIncome",
+                  "value": false,
+                  "label": "소득 미충족"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.result.meetsAssets",
+                  "value": true,
+                  "label": "자산 충족"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.result.reason",
+                  "value": "meets-assets",
+                  "label": "reason=meets-assets"
+                }
+              ],
+              "capture": "result"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "경계값 통과 — 소득 0, 자산 5억",
+            "capture": "result",
+            "output": {
+              "ok": true,
+              "meetsIncome": false,
+              "meetsAssets": true,
+              "reason": "meets-assets"
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "ok=true",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": true,
+                "actual": true
+              },
+              {
+                "type": "equals",
+                "label": "소득 미충족",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": false,
+                "actual": false
+              },
+              {
+                "type": "equals",
+                "label": "자산 충족",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": true,
+                "actual": true
+              },
+              {
+                "type": "equals",
+                "label": "reason=meets-assets",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "meets-assets",
+                "actual": "meets-assets"
+              }
+            ],
+            "passed": true,
+            "durationMs": 0,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 4,
+        "passedAssertions": 4,
+        "failedAssertions": 0,
+        "durationMs": 0,
+        "startedAt": "2026-05-18T11:28:13.267Z",
+        "completedAt": "2026-05-18T11:28:13.267Z",
+        "captures": {
+          "result": {
+            "ok": true,
+            "meetsIncome": false,
+            "meetsAssets": true,
+            "reason": "meets-assets"
+          }
+        }
+      },
+      {
+        "scenario": {
+          "name": "49인 잔여석 → tone 매핑 임계 동작",
+          "description": "seatTone(remaining): remaining<=0 → danger, <=5 → warn, else success.\nWizardView 사이드바·Step6Recruit Pill·향후 compliance dashboard에서 공유.\n",
+          "requires": [
+            "49-counter"
+          ],
+          "tags": [
+            "p0",
+            "forty-nine",
+            "ui-contract"
+          ],
+          "steps": [
+            {
+              "label": "remaining=0 (한도 도달) → danger",
+              "act": {
+                "plugin": "fund-formation",
+                "driver": "compute-seat-tone",
+                "payload": {
+                  "remaining": 0
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.t0.tone",
+                  "value": "danger"
+                }
+              ],
+              "capture": "t0"
+            },
+            {
+              "label": "remaining=3 (임박) → warn",
+              "act": {
+                "plugin": "fund-formation",
+                "driver": "compute-seat-tone",
+                "payload": {
+                  "remaining": 3
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.t3.tone",
+                  "value": "warn"
+                }
+              ],
+              "capture": "t3"
+            },
+            {
+              "label": "remaining=5 (경계값) → warn",
+              "act": {
+                "plugin": "fund-formation",
+                "driver": "compute-seat-tone",
+                "payload": {
+                  "remaining": 5
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.t5.tone",
+                  "value": "warn"
+                }
+              ],
+              "capture": "t5"
+            },
+            {
+              "label": "remaining=10 (여유) → success",
+              "act": {
+                "plugin": "fund-formation",
+                "driver": "compute-seat-tone",
+                "payload": {
+                  "remaining": 10
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.t10.tone",
+                  "value": "success"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.t10.hardLimit",
+                  "value": 49,
+                  "label": "FORTY_NINE_HARD_LIMIT=49 상수 검증"
+                }
+              ],
+              "capture": "t10"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "remaining=0 (한도 도달) → danger",
+            "capture": "t0",
+            "output": {
+              "remaining": 0,
+              "tone": "danger",
+              "hardLimit": 49
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "equals(danger)",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "danger",
+                "actual": "danger"
+              }
+            ],
+            "passed": true,
+            "durationMs": 0,
+            "skipped": false
+          },
+          {
+            "label": "remaining=3 (임박) → warn",
+            "capture": "t3",
+            "output": {
+              "remaining": 3,
+              "tone": "warn",
+              "hardLimit": 49
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "equals(warn)",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "warn",
+                "actual": "warn"
+              }
+            ],
+            "passed": true,
+            "durationMs": 0,
+            "skipped": false
+          },
+          {
+            "label": "remaining=5 (경계값) → warn",
+            "capture": "t5",
+            "output": {
+              "remaining": 5,
+              "tone": "warn",
+              "hardLimit": 49
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "equals(warn)",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "warn",
+                "actual": "warn"
+              }
+            ],
+            "passed": true,
+            "durationMs": 0,
+            "skipped": false
+          },
+          {
+            "label": "remaining=10 (여유) → success",
+            "capture": "t10",
+            "output": {
+              "remaining": 10,
+              "tone": "success",
+              "hardLimit": 49
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "equals(success)",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "success",
+                "actual": "success"
+              },
+              {
+                "type": "equals",
+                "label": "FORTY_NINE_HARD_LIMIT=49 상수 검증",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 49,
+                "actual": 49
+              }
+            ],
+            "passed": true,
+            "durationMs": 0,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 5,
+        "passedAssertions": 5,
+        "failedAssertions": 0,
+        "durationMs": 0,
+        "startedAt": "2026-05-18T11:28:13.267Z",
+        "completedAt": "2026-05-18T11:28:13.267Z",
+        "captures": {
+          "t0": {
+            "remaining": 0,
+            "tone": "danger",
+            "hardLimit": 49
+          },
+          "t3": {
+            "remaining": 3,
+            "tone": "warn",
+            "hardLimit": 49
+          },
+          "t5": {
+            "remaining": 5,
+            "tone": "warn",
+            "hardLimit": 49
+          },
+          "t10": {
+            "remaining": 10,
+            "tone": "success",
+            "hardLimit": 49
+          }
+        }
+      },
+      {
+        "scenario": {
+          "name": "K-AC 입력 정규화 — 음수·실수·공백 클램프",
+          "description": "priorInvestments/priorExits는 floor + Math.max(0, ...).\npreferredDomain은 trim 후 빈 문자열이면 null.\ndurationMonths가 0 또는 음수이면 null.\n",
+          "requires": [
+            "kac-normalize"
+          ],
+          "tags": [
+            "p1",
+            "kac",
+            "normalization"
+          ],
+          "steps": [
+            {
+              "label": "음수·실수·공백 입력 정규화",
+              "act": {
+                "plugin": "kac",
+                "driver": "normalize-kac-input",
+                "payload": {
+                  "raw": {
+                    "phone": "  ",
+                    "birthYear": 1990,
+                    "annualIncomeKrw": 150000000,
+                    "financialAssetsKrw": 600000000,
+                    "hasIncomeProof": true,
+                    "hasAssetProof": false,
+                    "priorInvestments": -3,
+                    "priorExits": 2.7,
+                    "preferredDomain": "   ",
+                    "typicalCheckKrw": 0,
+                    "durationMonths": -1,
+                    "yearlyCapacityKrw": 0,
+                    "agreeRisk": true,
+                    "agreeLockup": true,
+                    "agreeGpEntrust": true,
+                    "agreeKac": true
+                  }
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.norm.phone",
+                  "value": null,
+                  "label": "phone null (공백 trim)"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.norm.priorInvestments",
+                  "value": 0,
+                  "label": "음수 → 0"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.norm.priorExits",
+                  "value": 2,
+                  "label": "실수 → floor"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.norm.preferredDomain",
+                  "value": null,
+                  "label": "공백 → null"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.norm.typicalCheckKrw",
+                  "value": null,
+                  "label": "0 → null"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.norm.durationMonths",
+                  "value": null,
+                  "label": "음수 → null"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.norm.yearlyCapacityKrw",
+                  "value": null,
+                  "label": "0 → null"
+                }
+              ],
+              "capture": "norm"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "음수·실수·공백 입력 정규화",
+            "capture": "norm",
+            "output": {
+              "phone": null,
+              "birthYear": 1990,
+              "annualIncomeKrw": 150000000,
+              "financialAssetsKrw": 600000000,
+              "incomeProofUrl": "placeholder://income/mpb4ejf8",
+              "assetProofUrl": null,
+              "priorInvestments": 0,
+              "priorExits": 2,
+              "preferredDomain": null,
+              "typicalCheckKrw": null,
+              "durationMonths": null,
+              "yearlyCapacityKrw": null,
+              "agreeRisk": true,
+              "agreeLockup": true,
+              "agreeGpEntrust": true,
+              "agreeKac": true
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "phone null (공백 trim)",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": null,
+                "actual": null
+              },
+              {
+                "type": "equals",
+                "label": "음수 → 0",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 0,
+                "actual": 0
+              },
+              {
+                "type": "equals",
+                "label": "실수 → floor",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 2,
+                "actual": 2
+              },
+              {
+                "type": "equals",
+                "label": "공백 → null",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": null,
+                "actual": null
+              },
+              {
+                "type": "equals",
+                "label": "0 → null",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": null,
+                "actual": null
+              },
+              {
+                "type": "equals",
+                "label": "음수 → null",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": null,
+                "actual": null
+              },
+              {
+                "type": "equals",
+                "label": "0 → null",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": null,
+                "actual": null
+              }
+            ],
+            "passed": true,
+            "durationMs": 1,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 7,
+        "passedAssertions": 7,
+        "failedAssertions": 0,
+        "durationMs": 1,
+        "startedAt": "2026-05-18T11:28:13.267Z",
+        "completedAt": "2026-05-18T11:28:13.268Z",
+        "captures": {
+          "norm": {
+            "phone": null,
+            "birthYear": 1990,
+            "annualIncomeKrw": 150000000,
+            "financialAssetsKrw": 600000000,
+            "incomeProofUrl": "placeholder://income/mpb4ejf8",
+            "assetProofUrl": null,
+            "priorInvestments": 0,
+            "priorExits": 2,
+            "preferredDomain": null,
+            "typicalCheckKrw": null,
+            "durationMonths": null,
+            "yearlyCapacityKrw": null,
+            "agreeRisk": true,
+            "agreeLockup": true,
+            "agreeGpEntrust": true,
+            "agreeKac": true
+          }
+        }
+      },
+      {
+        "scenario": {
+          "name": "결성 영속화 — Fund + 5 LegalDocument + 5 LegalAuditLog 체인 + KvicSubmission",
+          "description": "PRD v0.3 Step 9가 정의한 결성 산출물이 DB에 모두 떨어지는지 통합 검증.\n\n1. probe GP를 ensure (idempotent)\n2. seed-fund-with-docs 드라이버로 Fund + 5 LegalDocument + 5 LegalAuditLog (hash chain) + KvicSubmission 생성\n3. inspector로 docs 5개, audit 5개, prevHash 체인이 끊김 없이 연결, KVIC 1건/UNSUBMITTED 확인\n4. teardown으로 probe-marked rows 전수 정리\n",
+          "requires": [
+            "fund-formation",
+            "legal-audit-chain",
+            "kvic-package"
+          ],
+          "tags": [
+            "p0",
+            "persistence",
+            "integration",
+            "e2e"
+          ],
+          "setup": [
+            {
+              "plugin": "fund-formation",
+              "type": "cleanup-probe-funds"
+            },
+            {
+              "plugin": "fund-formation",
+              "type": "gp-fixture",
+              "as": "gp"
+            }
+          ],
+          "steps": [
+            {
+              "label": "Fund + LegalDocument*5 + AuditLog*5 + KvicSubmission 영속화",
+              "act": {
+                "plugin": "fund-formation",
+                "driver": "seed-fund-with-docs",
+                "payload": {
+                  "gpEmail": "probe-gp@igotfund.local"
+                }
+              },
+              "assert": [
+                {
+                  "type": "gt",
+                  "source": "$captures.fund.fundId.length",
+                  "value": 0,
+                  "label": "fundId 존재"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.fund.docIds.length",
+                  "value": 5,
+                  "label": "5 LegalDocument 생성"
+                }
+              ],
+              "capture": "fund"
+            },
+            {
+              "label": "LegalDocument 5종 카운트",
+              "inspect": {
+                "plugin": "fund-formation",
+                "inspector": "count-legal-docs-for-fund",
+                "payload": {
+                  "fundName": "$captures.fund.fundName"
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.docs.count",
+                  "value": 5,
+                  "label": "docs=5"
+                }
+              ],
+              "capture": "docs"
+            },
+            {
+              "label": "LegalAuditLog 체인 검증",
+              "inspect": {
+                "plugin": "fund-formation",
+                "inspector": "verify-audit-chain",
+                "payload": {
+                  "fundName": "$captures.fund.fundName"
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.chain.logsCount",
+                  "value": 5,
+                  "label": "audit logs=5"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.chain.validHashes",
+                  "value": true,
+                  "label": "모든 log.hash가 doc.hash와 일치"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.chain.prevLinks",
+                  "value": true,
+                  "label": "prevHash 체인이 끊김 없이 이어짐"
+                }
+              ],
+              "capture": "chain"
+            },
+            {
+              "label": "KvicSubmission 패키지 확인",
+              "inspect": {
+                "plugin": "fund-formation",
+                "inspector": "count-kvic-for-fund",
+                "payload": {
+                  "fundName": "$captures.fund.fundName"
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.kvic.exists",
+                  "value": true,
+                  "label": "KvicSubmission 존재"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.kvic.status",
+                  "value": "UNSUBMITTED",
+                  "label": "초기 status=UNSUBMITTED"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.kvic.schemaVersion",
+                  "value": "v0.3-probe",
+                  "label": "packageJson schemaVersion 보존"
+                }
+              ],
+              "capture": "kvic"
+            }
+          ],
+          "teardown": [
+            {
+              "plugin": "fund-formation",
+              "type": "cleanup-probe-funds"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "Fund + LegalDocument*5 + AuditLog*5 + KvicSubmission 영속화",
+            "capture": "fund",
+            "output": {
+              "fundId": "cmpb4ejfy0001hc5uu60wm60d",
+              "slug": "probe-fund-formation-fund-mpb4ejfy",
+              "fundName": "probe-fund-formation-fund-mpb4ejfy",
+              "docIds": [
+                "cmpb4ejg10002hc5ustkvpzgo",
+                "cmpb4ejg50005hc5ugmtc7852",
+                "cmpb4ejg60008hc5u6sg9emjx",
+                "cmpb4ejg7000bhc5u9g664wi0",
+                "cmpb4ejg8000ehc5ugxy62828"
+              ]
+            },
+            "assertions": [
+              {
+                "type": "gt",
+                "label": "fundId 존재",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "> 0",
+                "actual": 25
+              },
+              {
+                "type": "equals",
+                "label": "5 LegalDocument 생성",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 5,
+                "actual": 5
+              }
+            ],
+            "passed": true,
+            "durationMs": 12,
+            "skipped": false
+          },
+          {
+            "label": "LegalDocument 5종 카운트",
+            "capture": "docs",
+            "output": {
+              "count": 5,
+              "fundName": "probe-fund-formation-fund-mpb4ejfy"
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "docs=5",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 5,
+                "actual": 5
+              }
+            ],
+            "passed": true,
+            "durationMs": 1,
+            "skipped": false
+          },
+          {
+            "label": "LegalAuditLog 체인 검증",
+            "capture": "chain",
+            "output": {
+              "validHashes": true,
+              "prevLinks": true,
+              "logsCount": 5
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "audit logs=5",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 5,
+                "actual": 5
+              },
+              {
+                "type": "equals",
+                "label": "모든 log.hash가 doc.hash와 일치",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": true,
+                "actual": true
+              },
+              {
+                "type": "equals",
+                "label": "prevHash 체인이 끊김 없이 이어짐",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": true,
+                "actual": true
+              }
+            ],
+            "passed": true,
+            "durationMs": 3,
+            "skipped": false
+          },
+          {
+            "label": "KvicSubmission 패키지 확인",
+            "capture": "kvic",
+            "output": {
+              "exists": true,
+              "status": "UNSUBMITTED",
+              "schemaVersion": "v0.3-probe"
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "KvicSubmission 존재",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": true,
+                "actual": true
+              },
+              {
+                "type": "equals",
+                "label": "초기 status=UNSUBMITTED",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "UNSUBMITTED",
+                "actual": "UNSUBMITTED"
+              },
+              {
+                "type": "equals",
+                "label": "packageJson schemaVersion 보존",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "v0.3-probe",
+                "actual": "v0.3-probe"
+              }
+            ],
+            "passed": true,
+            "durationMs": 2,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 9,
+        "passedAssertions": 9,
+        "failedAssertions": 0,
+        "durationMs": 48,
+        "startedAt": "2026-05-18T11:28:13.268Z",
+        "completedAt": "2026-05-18T11:28:13.316Z",
+        "captures": {
+          "gp": {
+            "id": "cmpb2q72r0000hc5h2f3hnrn3",
+            "email": "probe-gp@igotfund.local"
+          },
+          "fund": {
+            "fundId": "cmpb4ejfy0001hc5uu60wm60d",
+            "slug": "probe-fund-formation-fund-mpb4ejfy",
+            "fundName": "probe-fund-formation-fund-mpb4ejfy",
+            "docIds": [
+              "cmpb4ejg10002hc5ustkvpzgo",
+              "cmpb4ejg50005hc5ugmtc7852",
+              "cmpb4ejg60008hc5u6sg9emjx",
+              "cmpb4ejg7000bhc5u9g664wi0",
+              "cmpb4ejg8000ehc5ugxy62828"
+            ]
+          },
+          "docs": {
+            "count": 5,
+            "fundName": "probe-fund-formation-fund-mpb4ejfy"
+          },
+          "chain": {
+            "validHashes": true,
+            "prevLinks": true,
+            "logsCount": 5
+          },
+          "kvic": {
+            "exists": true,
+            "status": "UNSUBMITTED",
+            "schemaVersion": "v0.3-probe"
+          }
+        }
+      },
+      {
+        "scenario": {
+          "name": "K-AC 영속화 — KAcApplication upsert + 검토 inbox 라우팅",
+          "description": "자격·약관 게이트 통과한 LP의 신청서가 DB에 PENDING 상태로 저장되고,\nADMIN/GP 리뷰어들에게 검토 inbox 메시지가 전송되는지 확인.\n\n1. probe LP + ADMIN 확보 (idempotent)\n2. seed-kac-application 드라이버로 upsert\n3. inspector로 status=PENDING / submittedAt 존재 / 약관 4종 true 확인\n4. ADMIN 리뷰어 inbox에 검토 메시지 카운트 ≥ 1\n",
+          "requires": [
+            "kac-persistence"
+          ],
+          "tags": [
+            "p0",
+            "kac",
+            "integration",
+            "e2e"
+          ],
+          "setup": [
+            {
+              "plugin": "kac",
+              "type": "cleanup-probe-kac"
+            },
+            {
+              "plugin": "kac",
+              "type": "lp-fixture",
+              "as": "lp"
+            },
+            {
+              "plugin": "kac",
+              "type": "admin-fixture",
+              "as": "admin"
+            }
+          ],
+          "steps": [
+            {
+              "label": "K-AC 신청 — 소득 1.5억, 자산 6억, 약관 동의",
+              "act": {
+                "plugin": "kac",
+                "driver": "seed-kac-application",
+                "payload": {
+                  "lpEmail": "probe-lp@igotfund.local",
+                  "raw": {
+                    "phone": "010-1234-5678",
+                    "birthYear": 1985,
+                    "annualIncomeKrw": 150000000,
+                    "financialAssetsKrw": 600000000,
+                    "hasIncomeProof": true,
+                    "hasAssetProof": true,
+                    "priorInvestments": 3,
+                    "priorExits": 1,
+                    "preferredDomain": "AI Agent",
+                    "typicalCheckKrw": 50000000,
+                    "durationMonths": 60,
+                    "yearlyCapacityKrw": 300000000,
+                    "agreeRisk": true,
+                    "agreeLockup": true,
+                    "agreeGpEntrust": true,
+                    "agreeKac": true
+                  }
+                }
+              },
+              "assert": [
+                {
+                  "type": "gt",
+                  "source": "$captures.kac.applicationId.length",
+                  "value": 0,
+                  "label": "applicationId 존재"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.kac.status",
+                  "value": "PENDING",
+                  "label": "status=PENDING"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.kac.submittedAtPresent",
+                  "value": true,
+                  "label": "submittedAt 설정됨"
+                },
+                {
+                  "type": "gt",
+                  "source": "$captures.kac.inboxSentCount",
+                  "value": 0,
+                  "label": "리뷰어 inbox ≥ 1 (트랜잭션 안에서 발송)"
+                }
+              ],
+              "capture": "kac"
+            },
+            {
+              "label": "DB에서 신청서 재확인",
+              "inspect": {
+                "plugin": "kac",
+                "inspector": "get-kac-by-lp-email",
+                "payload": {
+                  "lpEmail": "probe-lp@igotfund.local"
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.app.exists",
+                  "value": true,
+                  "label": "K-AC row 존재"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.app.status",
+                  "value": "PENDING",
+                  "label": "status=PENDING"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.app.allTermsAgreed",
+                  "value": true,
+                  "label": "4 약관 동의 저장"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.app.priorInvestments",
+                  "value": 3,
+                  "label": "priorInvestments=3"
+                }
+              ],
+              "capture": "app"
+            },
+            {
+              "label": "ADMIN/GP 리뷰어 inbox 메시지 라우팅 확인",
+              "inspect": {
+                "plugin": "kac",
+                "inspector": "count-inbox-for-reviewers",
+                "payload": {
+                  "titleSubstring": "K-AC 적격 LP 신청"
+                }
+              },
+              "assert": [
+                {
+                  "type": "gt",
+                  "source": "$captures.inbox.count",
+                  "value": 0,
+                  "label": "리뷰어 inbox 메시지 ≥ 1"
+                },
+                {
+                  "type": "gt",
+                  "source": "$captures.inbox.reviewerCount",
+                  "value": 0,
+                  "label": "리뷰어 ≥ 1"
+                }
+              ],
+              "capture": "inbox"
+            }
+          ],
+          "teardown": [
+            {
+              "plugin": "kac",
+              "type": "cleanup-probe-kac"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "K-AC 신청 — 소득 1.5억, 자산 6억, 약관 동의",
+            "capture": "kac",
+            "output": {
+              "applicationId": "cmpb4ejh4000khc5ud8vy5qti",
+              "applicantId": "cmpb49087000jhcgvrw1aglyo",
+              "status": "PENDING",
+              "submittedAtPresent": true,
+              "inboxSentCount": 6
+            },
+            "assertions": [
+              {
+                "type": "gt",
+                "label": "applicationId 존재",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "> 0",
+                "actual": 25
+              },
+              {
+                "type": "equals",
+                "label": "status=PENDING",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "PENDING",
+                "actual": "PENDING"
+              },
+              {
+                "type": "equals",
+                "label": "submittedAt 설정됨",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": true,
+                "actual": true
+              },
+              {
+                "type": "gt",
+                "label": "리뷰어 inbox ≥ 1 (트랜잭션 안에서 발송)",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "> 0",
+                "actual": 6
+              }
+            ],
+            "passed": true,
+            "durationMs": 10,
+            "skipped": false
+          },
+          {
+            "label": "DB에서 신청서 재확인",
+            "capture": "app",
+            "output": {
+              "exists": true,
+              "status": "PENDING",
+              "submittedAtPresent": true,
+              "annualIncomeKrw": 150000000,
+              "financialAssetsKrw": 600000000,
+              "priorInvestments": 3,
+              "priorExits": 1,
+              "allTermsAgreed": true
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "K-AC row 존재",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": true,
+                "actual": true
+              },
+              {
+                "type": "equals",
+                "label": "status=PENDING",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "PENDING",
+                "actual": "PENDING"
+              },
+              {
+                "type": "equals",
+                "label": "4 약관 동의 저장",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": true,
+                "actual": true
+              },
+              {
+                "type": "equals",
+                "label": "priorInvestments=3",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 3,
+                "actual": 3
+              }
+            ],
+            "passed": true,
+            "durationMs": 1,
+            "skipped": false
+          },
+          {
+            "label": "ADMIN/GP 리뷰어 inbox 메시지 라우팅 확인",
+            "capture": "inbox",
+            "output": {
+              "count": 6,
+              "reviewerCount": 6
+            },
+            "assertions": [
+              {
+                "type": "gt",
+                "label": "리뷰어 inbox 메시지 ≥ 1",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "> 0",
+                "actual": 6
+              },
+              {
+                "type": "gt",
+                "label": "리뷰어 ≥ 1",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "> 0",
+                "actual": 6
+              }
+            ],
+            "passed": true,
+            "durationMs": 1,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 10,
+        "passedAssertions": 10,
+        "failedAssertions": 0,
+        "durationMs": 32,
+        "startedAt": "2026-05-18T11:28:13.316Z",
+        "completedAt": "2026-05-18T11:28:13.348Z",
+        "captures": {
+          "lp": {
+            "id": "cmpb49087000jhcgvrw1aglyo",
+            "email": "probe-lp@igotfund.local"
+          },
+          "admin": {
+            "id": "cmpb49089000khcgviqdurdg5",
+            "email": "probe-admin@igotfund.local"
+          },
+          "kac": {
+            "applicationId": "cmpb4ejh4000khc5ud8vy5qti",
+            "applicantId": "cmpb49087000jhcgvrw1aglyo",
+            "status": "PENDING",
+            "submittedAtPresent": true,
+            "inboxSentCount": 6
+          },
+          "app": {
+            "exists": true,
+            "status": "PENDING",
+            "submittedAtPresent": true,
+            "annualIncomeKrw": 150000000,
+            "financialAssetsKrw": 600000000,
+            "priorInvestments": 3,
+            "priorExits": 1,
+            "allTermsAgreed": true
+          },
+          "inbox": {
+            "count": 6,
+            "reviewerCount": 6
+          }
+        }
+      },
+      {
+        "scenario": {
+          "name": "K-AC 재제출 멱등성 — 두 번 제출해도 row는 1개",
+          "description": "동일 LP가 신청서를 두 번 제출하면 upsert 덕분에 같은 row를 업데이트한다.\ncount는 1, 최근 submittedAt이 반영.\n",
+          "requires": [
+            "kac-persistence"
+          ],
+          "tags": [
+            "p1",
+            "kac",
+            "idempotency"
+          ],
+          "setup": [
+            {
+              "plugin": "kac",
+              "type": "cleanup-probe-kac"
+            },
+            {
+              "plugin": "kac",
+              "type": "lp-fixture",
+              "as": "lp"
+            }
+          ],
+          "steps": [
+            {
+              "label": "두 번 제출",
+              "act": {
+                "plugin": "kac",
+                "driver": "submit-twice",
+                "payload": {
+                  "lpEmail": "probe-lp@igotfund.local",
+                  "raw": {
+                    "phone": "",
+                    "birthYear": 1990,
+                    "annualIncomeKrw": 120000000,
+                    "financialAssetsKrw": 0,
+                    "hasIncomeProof": true,
+                    "hasAssetProof": false,
+                    "priorInvestments": 1,
+                    "priorExits": 0,
+                    "preferredDomain": "Vertical AI",
+                    "typicalCheckKrw": 30000000,
+                    "durationMonths": 48,
+                    "yearlyCapacityKrw": 100000000,
+                    "agreeRisk": true,
+                    "agreeLockup": true,
+                    "agreeGpEntrust": true,
+                    "agreeKac": true
+                  }
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.dup.applicationCount",
+                  "value": 1,
+                  "label": "row 1개 (upsert)"
+                }
+              ],
+              "capture": "dup"
+            }
+          ],
+          "teardown": [
+            {
+              "plugin": "kac",
+              "type": "cleanup-probe-kac"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "두 번 제출",
+            "capture": "dup",
+            "output": {
+              "applicationCount": 1,
+              "lpId": "cmpb49087000jhcgvrw1aglyo"
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "row 1개 (upsert)",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 1,
+                "actual": 1
+              }
+            ],
+            "passed": true,
+            "durationMs": 3,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 1,
+        "passedAssertions": 1,
+        "failedAssertions": 0,
+        "durationMs": 5,
+        "startedAt": "2026-05-18T11:28:13.348Z",
+        "completedAt": "2026-05-18T11:28:13.353Z",
+        "captures": {
+          "lp": {
+            "id": "cmpb49087000jhcgvrw1aglyo",
+            "email": "probe-lp@igotfund.local"
+          },
+          "dup": {
+            "applicationCount": 1,
+            "lpId": "cmpb49087000jhcgvrw1aglyo"
+          }
+        }
+      },
+      {
+        "scenario": {
+          "name": "청약권유 — \"원금 보장\" critical 키워드 감지",
+          "description": "scanSuasionText가 \"원금 보장\"을 critical로 잡고 ok=false를 반환하는지 확인.\n위저드 Step6/server action 양쪽에서 이 함수에 의존하므로 회귀 시 즉시 결성 차단이 풀려버린다.\n",
+          "requires": [
+            "solicitation-scan"
+          ],
+          "tags": [
+            "p0",
+            "suasion",
+            "regulation"
+          ],
+          "steps": [
+            {
+              "label": "scan 호출 — 원금 보장 포함",
+              "act": {
+                "plugin": "fund-formation",
+                "driver": "scan-suasion",
+                "payload": {
+                  "text": "본 펀드는 원금 보장 약속을 드립니다."
+                }
+              },
+              "assert": [
+                {
+                  "type": "gt",
+                  "source": "$captures.scan.riskScore",
+                  "value": 29,
+                  "label": "riskScore ≥ 30 (critical 가중치)"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.scan.ok",
+                  "value": false,
+                  "label": "ok=false"
+                },
+                {
+                  "type": "jsonpath",
+                  "value": "critical",
+                  "path": "$.issues[0].severity",
+                  "label": "첫 issue가 critical"
+                }
+              ],
+              "capture": "scan"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "scan 호출 — 원금 보장 포함",
+            "capture": "scan",
+            "output": {
+              "riskScore": 35,
+              "ok": false,
+              "issues": [
+                {
+                  "phrase": "원금 보장",
+                  "start": 6,
+                  "end": 11,
+                  "severity": "critical",
+                  "reason": "\"원금 보장\" — 자본시장법상 금지 표현 (유사수신)"
+                }
+              ],
+              "suggestion": "강한 표현이 감지되었습니다. 수정 후 다시 검수하세요."
+            },
+            "assertions": [
+              {
+                "type": "gt",
+                "label": "riskScore ≥ 30 (critical 가중치)",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "> 29",
+                "actual": 35
+              },
+              {
+                "type": "equals",
+                "label": "ok=false",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": false,
+                "actual": false
+              },
+              {
+                "type": "jsonpath",
+                "label": "첫 issue가 critical",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "critical",
+                "actual": "critical"
+              }
+            ],
+            "passed": true,
+            "durationMs": 1,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 3,
+        "passedAssertions": 3,
+        "failedAssertions": 0,
+        "durationMs": 1,
+        "startedAt": "2026-05-18T11:28:13.353Z",
+        "completedAt": "2026-05-18T11:28:13.354Z",
+        "captures": {
+          "scan": {
+            "riskScore": 35,
+            "ok": false,
+            "issues": [
+              {
+                "phrase": "원금 보장",
+                "start": 6,
+                "end": 11,
+                "severity": "critical",
+                "reason": "\"원금 보장\" — 자본시장법상 금지 표현 (유사수신)"
+              }
+            ],
+            "suggestion": "강한 표현이 감지되었습니다. 수정 후 다시 검수하세요."
+          }
+        }
+      },
+      {
+        "scenario": {
+          "name": "청약권유 — 일반 텍스트는 통과",
+          "description": "scanSuasionText가 일반 안내문에 대해 issues=0, ok=true를 반환해야 한다.\nfalse positive로 결성이 차단되면 GP UX 손상.\n",
+          "requires": [
+            "solicitation-scan"
+          ],
+          "tags": [
+            "p0",
+            "suasion"
+          ],
+          "steps": [
+            {
+              "label": "일반 안내문 스캔",
+              "act": {
+                "plugin": "fund-formation",
+                "driver": "scan-suasion",
+                "payload": {
+                  "text": "본 펀드는 AI Agent 도메인 분산투자 조합입니다. 약정·환매 제한은 약정서를 참고하세요."
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.scan.riskScore",
+                  "value": 0,
+                  "label": "riskScore=0"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.scan.ok",
+                  "value": true,
+                  "label": "ok=true"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.scan.issues.length",
+                  "value": 0,
+                  "label": "issues=0"
+                }
+              ],
+              "capture": "scan"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "일반 안내문 스캔",
+            "capture": "scan",
+            "output": {
+              "riskScore": 0,
+              "ok": true,
+              "issues": [],
+              "suggestion": "문제 없음 — 발송 가능"
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "riskScore=0",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 0,
+                "actual": 0
+              },
+              {
+                "type": "equals",
+                "label": "ok=true",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": true,
+                "actual": true
+              },
+              {
+                "type": "equals",
+                "label": "issues=0",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 0,
+                "actual": 0
+              }
+            ],
+            "passed": true,
+            "durationMs": 0,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 3,
+        "passedAssertions": 3,
+        "failedAssertions": 0,
+        "durationMs": 0,
+        "startedAt": "2026-05-18T11:28:13.354Z",
+        "completedAt": "2026-05-18T11:28:13.354Z",
+        "captures": {
+          "scan": {
+            "riskScore": 0,
+            "ok": true,
+            "issues": [],
+            "suggestion": "문제 없음 — 발송 가능"
+          }
+        }
+      },
+      {
+        "scenario": {
+          "name": "K-AC 약관 게이트 — 약관 미동의 시 차단",
+          "description": "4개 약관(risk·lockup·gpEntrust·kac) 중 하나라도 미동의이면 ok=false.\nmissing 배열에 누락된 항목 식별 정보가 들어 있어야 한다.\n",
+          "requires": [
+            "kac-terms"
+          ],
+          "tags": [
+            "p0",
+            "kac",
+            "regulation"
+          ],
+          "steps": [
+            {
+              "label": "gpEntrust 미동의",
+              "act": {
+                "plugin": "kac",
+                "driver": "validate-kac-terms",
+                "payload": {
+                  "agreeRisk": true,
+                  "agreeLockup": true,
+                  "agreeGpEntrust": false,
+                  "agreeKac": true
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.result.ok",
+                  "value": false,
+                  "label": "ok=false"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.result.missing.length",
+                  "value": 1,
+                  "label": "누락 1개"
+                },
+                {
+                  "type": "jsonpath",
+                  "value": "gpEntrust",
+                  "path": "$.missing[0]",
+                  "label": "누락 항목=gpEntrust"
+                }
+              ],
+              "capture": "result"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "gpEntrust 미동의",
+            "capture": "result",
+            "output": {
+              "ok": false,
+              "missing": [
+                "gpEntrust"
+              ]
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "ok=false",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": false,
+                "actual": false
+              },
+              {
+                "type": "equals",
+                "label": "누락 1개",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 1,
+                "actual": 1
+              },
+              {
+                "type": "jsonpath",
+                "label": "누락 항목=gpEntrust",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "gpEntrust",
+                "actual": "gpEntrust"
+              }
+            ],
+            "passed": true,
+            "durationMs": 0,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 3,
+        "passedAssertions": 3,
+        "failedAssertions": 0,
+        "durationMs": 0,
+        "startedAt": "2026-05-18T11:28:13.354Z",
+        "completedAt": "2026-05-18T11:28:13.354Z",
+        "captures": {
+          "result": {
+            "ok": false,
+            "missing": [
+              "gpEntrust"
+            ]
+          }
+        }
+      },
+      {
+        "scenario": {
+          "name": "K-AC 약관 게이트 — 4개 약관 모두 동의 시 통과",
+          "description": "validateKAcTerms는 4개 동의 시 ok=true, missing=[].",
+          "requires": [
+            "kac-terms"
+          ],
+          "tags": [
+            "p0",
+            "kac"
+          ],
+          "steps": [
+            {
+              "label": "전 약관 동의",
+              "act": {
+                "plugin": "kac",
+                "driver": "validate-kac-terms",
+                "payload": {
+                  "agreeRisk": true,
+                  "agreeLockup": true,
+                  "agreeGpEntrust": true,
+                  "agreeKac": true
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.result.ok",
+                  "value": true,
+                  "label": "ok=true"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.result.missing.length",
+                  "value": 0,
+                  "label": "missing 비어 있음"
+                }
+              ],
+              "capture": "result"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "전 약관 동의",
+            "capture": "result",
+            "output": {
+              "ok": true,
+              "missing": []
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "ok=true",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": true,
+                "actual": true
+              },
+              {
+                "type": "equals",
+                "label": "missing 비어 있음",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 0,
+                "actual": 0
+              }
+            ],
+            "passed": true,
+            "durationMs": 0,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 2,
+        "passedAssertions": 2,
+        "failedAssertions": 0,
+        "durationMs": 0,
+        "startedAt": "2026-05-18T11:28:13.354Z",
+        "completedAt": "2026-05-18T11:28:13.354Z",
+        "captures": {
+          "result": {
+            "ok": true,
+            "missing": []
+          }
+        }
+      }
+    ],
+    "totalScenarios": 17,
+    "passed": 17,
+    "failed": 0,
+    "errored": 0,
+    "durationMs": 93,
+    "startedAt": "2026-05-18T11:28:13.261Z",
+    "completedAt": "2026-05-18T11:28:13.354Z"
+  },
+  "results": [
+    {
+      "scenario": {
+        "name": "F1 진단 — Mature 분류 (매출+법인+월매출 ≥ 5M)",
+        "description": "매출 + 법인 + 월매출 5M 이상이면 Mature로 분류 (fitScore=92).\nrecommendedRoundType은 자금 규모에 따라 Pre-A 또는 Series A.\n",
+        "requires": [
+          "diagnose-classify"
+        ],
+        "tags": [
+          "p0",
+          "diagnose",
+          "classification"
+        ],
+        "steps": [
+          {
+            "label": "Mature + 5억 자금 → Pre-A",
+            "act": {
+              "plugin": "founder-diagnose",
+              "driver": "classify-founder",
+              "payload": {
+                "answers": {
+                  "hasRevenue": true,
+                  "monthlyRevenueKrw": 8000000,
+                  "hasCorp": true,
+                  "hasMvp": true,
+                  "hasTrackRecord": false,
+                  "domain": "AI Agent",
+                  "neededFundingKrw": 500000000
+                }
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.res.case",
+                "value": "MATURE",
+                "label": "case=MATURE"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.res.fitScore",
+                "value": 92,
+                "label": "fitScore=92"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.res.recommendedRoundType",
+                "value": "Pre-A",
+                "label": "roundType=Pre-A"
+              },
+              {
+                "type": "gt",
+                "source": "$captures.res.scenarioCount",
+                "value": 0,
+                "label": "scenario 추천"
+              }
+            ],
+            "capture": "res"
+          },
+          {
+            "label": "Mature + 15억 자금 → Series A",
+            "act": {
+              "plugin": "founder-diagnose",
+              "driver": "classify-founder",
+              "payload": {
+                "answers": {
+                  "hasRevenue": true,
+                  "monthlyRevenueKrw": 10000000,
+                  "hasCorp": true,
+                  "hasMvp": true,
+                  "hasTrackRecord": true,
+                  "domain": "B2B SaaS",
+                  "neededFundingKrw": 1500000000
+                }
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.res2.case",
+                "value": "MATURE",
+                "label": "case=MATURE"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.res2.recommendedRoundType",
+                "value": "Series A",
+                "label": "roundType=Series A"
+              }
+            ],
+            "capture": "res2"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "Mature + 5억 자금 → Pre-A",
+          "capture": "res",
+          "output": {
+            "case": "MATURE",
+            "caseLabel": "Mature · 매출 + 法人 + 자본금 충분",
+            "fitScore": 92,
+            "recommendedRoundType": "Pre-A",
+            "reasoningCount": 2,
+            "scenarioCount": 3,
+            "firstScenario": "S1_ETF_MANAGER"
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "case=MATURE",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "MATURE",
+              "actual": "MATURE"
+            },
+            {
+              "type": "equals",
+              "label": "fitScore=92",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 92,
+              "actual": 92
+            },
+            {
+              "type": "equals",
+              "label": "roundType=Pre-A",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "Pre-A",
+              "actual": "Pre-A"
+            },
+            {
+              "type": "gt",
+              "label": "scenario 추천",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "> 0",
+              "actual": 3
+            }
+          ],
+          "passed": true,
+          "durationMs": 0,
+          "skipped": false
+        },
+        {
+          "label": "Mature + 15억 자금 → Series A",
+          "capture": "res2",
+          "output": {
+            "case": "MATURE",
+            "caseLabel": "Mature · 매출 + 法人 + 자본금 충분",
+            "fitScore": 92,
+            "recommendedRoundType": "Series A",
+            "reasoningCount": 2,
+            "scenarioCount": 3,
+            "firstScenario": "S1_ETF_MANAGER"
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "case=MATURE",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "MATURE",
+              "actual": "MATURE"
+            },
+            {
+              "type": "equals",
+              "label": "roundType=Series A",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "Series A",
+              "actual": "Series A"
+            }
+          ],
+          "passed": true,
+          "durationMs": 2,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 6,
+      "passedAssertions": 6,
+      "failedAssertions": 0,
+      "durationMs": 6,
+      "startedAt": "2026-05-18T11:28:13.261Z",
+      "completedAt": "2026-05-18T11:28:13.267Z",
+      "captures": {
+        "res": {
+          "case": "MATURE",
+          "caseLabel": "Mature · 매출 + 法人 + 자본금 충분",
+          "fitScore": 92,
+          "recommendedRoundType": "Pre-A",
+          "reasoningCount": 2,
+          "scenarioCount": 3,
+          "firstScenario": "S1_ETF_MANAGER"
+        },
+        "res2": {
+          "case": "MATURE",
+          "caseLabel": "Mature · 매출 + 法人 + 자본금 충분",
+          "fitScore": 92,
+          "recommendedRoundType": "Series A",
+          "reasoningCount": 2,
+          "scenarioCount": 3,
+          "firstScenario": "S1_ETF_MANAGER"
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "F1 진단 — Case A 분류 (매출 有 + 法人 無)",
+        "description": "매출은 있는데 법인이 없으면 Case A (RBI/SAFE 적합).\nrecommendedRoundType=Seed, fitScore=90.\n",
+        "requires": [
+          "diagnose-classify"
+        ],
+        "tags": [
+          "p0",
+          "diagnose",
+          "classification"
+        ],
+        "steps": [
+          {
+            "label": "매출 有 + 법인 無 → Case A",
+            "act": {
+              "plugin": "founder-diagnose",
+              "driver": "classify-founder",
+              "payload": {
+                "answers": {
+                  "hasRevenue": true,
+                  "monthlyRevenueKrw": 2000000,
+                  "hasCorp": false,
+                  "hasMvp": true,
+                  "hasTrackRecord": false,
+                  "domain": "Solo SaaS",
+                  "neededFundingKrw": 200000000
+                }
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.res.case",
+                "value": "A_REVENUE_NO_CORP",
+                "label": "case=A_REVENUE_NO_CORP"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.res.fitScore",
+                "value": 90,
+                "label": "fitScore=90"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.res.recommendedRoundType",
+                "value": "Seed",
+                "label": "roundType=Seed"
+              }
+            ],
+            "capture": "res"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "매출 有 + 법인 無 → Case A",
+          "capture": "res",
+          "output": {
+            "case": "A_REVENUE_NO_CORP",
+            "caseLabel": "Case A · 매출 有 + 法人 無",
+            "fitScore": 90,
+            "recommendedRoundType": "Seed",
+            "reasoningCount": 2,
+            "scenarioCount": 3,
+            "firstScenario": "S2_THEME_FUND"
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "case=A_REVENUE_NO_CORP",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "A_REVENUE_NO_CORP",
+              "actual": "A_REVENUE_NO_CORP"
+            },
+            {
+              "type": "equals",
+              "label": "fitScore=90",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 90,
+              "actual": 90
+            },
+            {
+              "type": "equals",
+              "label": "roundType=Seed",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "Seed",
+              "actual": "Seed"
+            }
+          ],
+          "passed": true,
+          "durationMs": 0,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 3,
+      "passedAssertions": 3,
+      "failedAssertions": 0,
+      "durationMs": 0,
+      "startedAt": "2026-05-18T11:28:13.267Z",
+      "completedAt": "2026-05-18T11:28:13.267Z",
+      "captures": {
+        "res": {
+          "case": "A_REVENUE_NO_CORP",
+          "caseLabel": "Case A · 매출 有 + 法人 無",
+          "fitScore": 90,
+          "recommendedRoundType": "Seed",
+          "reasoningCount": 2,
+          "scenarioCount": 3,
+          "firstScenario": "S2_THEME_FUND"
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "F1 진단 — Case B 분류 (아이디어 + 트랙레코드, MVP·매출 無)",
+        "description": "매출 X, 법인 X, MVP X, 트랙레코드 O → Case B (conviction 매칭).\nPre-Seed 라운드 권장.\n",
+        "requires": [
+          "diagnose-classify"
+        ],
+        "tags": [
+          "p0",
+          "diagnose",
+          "classification"
+        ],
+        "steps": [
+          {
+            "label": "아이디어 + 트랙 → Case B",
+            "act": {
+              "plugin": "founder-diagnose",
+              "driver": "classify-founder",
+              "payload": {
+                "answers": {
+                  "hasRevenue": false,
+                  "monthlyRevenueKrw": 0,
+                  "hasCorp": false,
+                  "hasMvp": false,
+                  "hasTrackRecord": true,
+                  "domain": "Cross-domain",
+                  "neededFundingKrw": 50000000
+                }
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.res.case",
+                "value": "B_IDEA_TRACK",
+                "label": "case=B_IDEA_TRACK"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.res.fitScore",
+                "value": 78,
+                "label": "fitScore=78"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.res.recommendedRoundType",
+                "value": "Pre-Seed",
+                "label": "roundType=Pre-Seed"
+              }
+            ],
+            "capture": "res"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "아이디어 + 트랙 → Case B",
+          "capture": "res",
+          "output": {
+            "case": "B_IDEA_TRACK",
+            "caseLabel": "Case B · 아이디어 + 트랙레코드",
+            "fitScore": 78,
+            "recommendedRoundType": "Pre-Seed",
+            "reasoningCount": 1,
+            "scenarioCount": 3,
+            "firstScenario": "S1_ETF_MANAGER"
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "case=B_IDEA_TRACK",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "B_IDEA_TRACK",
+              "actual": "B_IDEA_TRACK"
+            },
+            {
+              "type": "equals",
+              "label": "fitScore=78",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 78,
+              "actual": 78
+            },
+            {
+              "type": "equals",
+              "label": "roundType=Pre-Seed",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "Pre-Seed",
+              "actual": "Pre-Seed"
+            }
+          ],
+          "passed": true,
+          "durationMs": 0,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 3,
+      "passedAssertions": 3,
+      "failedAssertions": 0,
+      "durationMs": 0,
+      "startedAt": "2026-05-18T11:28:13.267Z",
+      "completedAt": "2026-05-18T11:28:13.267Z",
+      "captures": {
+        "res": {
+          "case": "B_IDEA_TRACK",
+          "caseLabel": "Case B · 아이디어 + 트랙레코드",
+          "fitScore": 78,
+          "recommendedRoundType": "Pre-Seed",
+          "reasoningCount": 1,
+          "scenarioCount": 3,
+          "firstScenario": "S1_ETF_MANAGER"
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "F1 진단 — Case C 분류 (MVP + 法人)",
+        "description": "매출 X, MVP O, 법인 O → 표준 Seed 라운드 (Case C, fitScore=85).\n",
+        "requires": [
+          "diagnose-classify"
+        ],
+        "tags": [
+          "p0",
+          "diagnose",
+          "classification"
+        ],
+        "steps": [
+          {
+            "label": "MVP + 법인 → Case C",
+            "act": {
+              "plugin": "founder-diagnose",
+              "driver": "classify-founder",
+              "payload": {
+                "answers": {
+                  "hasRevenue": false,
+                  "monthlyRevenueKrw": 0,
+                  "hasCorp": true,
+                  "hasMvp": true,
+                  "hasTrackRecord": false,
+                  "domain": "AI Agent",
+                  "neededFundingKrw": 200000000
+                }
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.res.case",
+                "value": "C_MVP_CORP",
+                "label": "case=C_MVP_CORP"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.res.fitScore",
+                "value": 85,
+                "label": "fitScore=85"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.res.recommendedRoundType",
+                "value": "Seed",
+                "label": "roundType=Seed"
+              }
+            ],
+            "capture": "res"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "MVP + 법인 → Case C",
+          "capture": "res",
+          "output": {
+            "case": "C_MVP_CORP",
+            "caseLabel": "Case C · MVP + 法人 + 자본금 낮음",
+            "fitScore": 85,
+            "recommendedRoundType": "Seed",
+            "reasoningCount": 1,
+            "scenarioCount": 3,
+            "firstScenario": "S1_ETF_MANAGER"
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "case=C_MVP_CORP",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "C_MVP_CORP",
+              "actual": "C_MVP_CORP"
+            },
+            {
+              "type": "equals",
+              "label": "fitScore=85",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 85,
+              "actual": 85
+            },
+            {
+              "type": "equals",
+              "label": "roundType=Seed",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "Seed",
+              "actual": "Seed"
+            }
+          ],
+          "passed": true,
+          "durationMs": 0,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 3,
+      "passedAssertions": 3,
+      "failedAssertions": 0,
+      "durationMs": 0,
+      "startedAt": "2026-05-18T11:28:13.267Z",
+      "completedAt": "2026-05-18T11:28:13.267Z",
+      "captures": {
+        "res": {
+          "case": "C_MVP_CORP",
+          "caseLabel": "Case C · MVP + 法人 + 자본금 낮음",
+          "fitScore": 85,
+          "recommendedRoundType": "Seed",
+          "reasoningCount": 1,
+          "scenarioCount": 3,
+          "firstScenario": "S1_ETF_MANAGER"
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "F1 진단 — Fallback (정보 부족 시 낮은 신뢰도)",
+        "description": "매출·MVP·법인·트랙 모두 X → fallback heuristic으로 B_IDEA_TRACK,\n하지만 fitScore=45 (낮은 신뢰도). 위자드 UI는 이 경우에도 \"정보 추가 필요\"\nreasoning을 표시해야 한다.\n",
+        "requires": [
+          "diagnose-classify"
+        ],
+        "tags": [
+          "p0",
+          "diagnose",
+          "classification",
+          "fallback"
+        ],
+        "steps": [
+          {
+            "label": "정보 부족 입력",
+            "act": {
+              "plugin": "founder-diagnose",
+              "driver": "classify-founder",
+              "payload": {
+                "answers": {
+                  "hasRevenue": false,
+                  "monthlyRevenueKrw": 0,
+                  "hasCorp": false,
+                  "hasMvp": false,
+                  "hasTrackRecord": false,
+                  "domain": "AI Agent",
+                  "neededFundingKrw": 50000000
+                }
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.res.case",
+                "value": "B_IDEA_TRACK",
+                "label": "case=B_IDEA_TRACK (fallback)"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.res.fitScore",
+                "value": 45,
+                "label": "낮은 신뢰도"
+              },
+              {
+                "type": "gt",
+                "source": "$captures.res.reasoningCount",
+                "value": 0,
+                "label": "사유 ≥ 1 (정보 추가 필요)"
+              }
+            ],
+            "capture": "res"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "정보 부족 입력",
+          "capture": "res",
+          "output": {
+            "case": "B_IDEA_TRACK",
+            "caseLabel": "Case B · 아이디어 + 트랙레코드",
+            "fitScore": 45,
+            "recommendedRoundType": "Pre-Seed",
+            "reasoningCount": 1,
+            "scenarioCount": 3,
+            "firstScenario": "S1_ETF_MANAGER"
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "case=B_IDEA_TRACK (fallback)",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "B_IDEA_TRACK",
+              "actual": "B_IDEA_TRACK"
+            },
+            {
+              "type": "equals",
+              "label": "낮은 신뢰도",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 45,
+              "actual": 45
+            },
+            {
+              "type": "gt",
+              "label": "사유 ≥ 1 (정보 추가 필요)",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "> 0",
+              "actual": 1
+            }
+          ],
+          "passed": true,
+          "durationMs": 0,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 3,
+      "passedAssertions": 3,
+      "failedAssertions": 0,
+      "durationMs": 0,
+      "startedAt": "2026-05-18T11:28:13.267Z",
+      "completedAt": "2026-05-18T11:28:13.267Z",
+      "captures": {
+        "res": {
+          "case": "B_IDEA_TRACK",
+          "caseLabel": "Case B · 아이디어 + 트랙레코드",
+          "fitScore": 45,
+          "recommendedRoundType": "Pre-Seed",
+          "reasoningCount": 1,
+          "scenarioCount": 3,
+          "firstScenario": "S1_ETF_MANAGER"
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "K-AC 자격 게이트 — 소득·자산 모두 미달 시 차단",
+        "description": "자본시장법 시행령 § 11-2의 적격 LP 자격 (연소득 1억 OR 금융자산 5억) 둘 다 미달이면\nvalidateKAcCriteria는 ok=false, reason=criteria-unmet를 반환한다.\n",
+        "requires": [
+          "kac-criteria"
+        ],
+        "tags": [
+          "p0",
+          "kac",
+          "regulation"
+        ],
+        "steps": [
+          {
+            "label": "미달 입력 — 소득 5천, 자산 2억",
+            "act": {
+              "plugin": "kac",
+              "driver": "validate-kac-criteria",
+              "payload": {
+                "annualIncomeKrw": 50000000,
+                "financialAssetsKrw": 200000000
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.result.ok",
+                "value": false,
+                "label": "ok=false"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.result.meetsIncome",
+                "value": false,
+                "label": "소득 미충족"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.result.meetsAssets",
+                "value": false,
+                "label": "자산 미충족"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.result.reason",
+                "value": "criteria-unmet",
+                "label": "reason=criteria-unmet"
+              }
+            ],
+            "capture": "result"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "미달 입력 — 소득 5천, 자산 2억",
+          "capture": "result",
+          "output": {
+            "ok": false,
+            "meetsIncome": false,
+            "meetsAssets": false,
+            "reason": "criteria-unmet"
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "ok=false",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": false,
+              "actual": false
+            },
+            {
+              "type": "equals",
+              "label": "소득 미충족",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": false,
+              "actual": false
+            },
+            {
+              "type": "equals",
+              "label": "자산 미충족",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": false,
+              "actual": false
+            },
+            {
+              "type": "equals",
+              "label": "reason=criteria-unmet",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "criteria-unmet",
+              "actual": "criteria-unmet"
+            }
+          ],
+          "passed": true,
+          "durationMs": 0,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 4,
+      "passedAssertions": 4,
+      "failedAssertions": 0,
+      "durationMs": 0,
+      "startedAt": "2026-05-18T11:28:13.267Z",
+      "completedAt": "2026-05-18T11:28:13.267Z",
+      "captures": {
+        "result": {
+          "ok": false,
+          "meetsIncome": false,
+          "meetsAssets": false,
+          "reason": "criteria-unmet"
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "K-AC 자격 게이트 — 소득 1억으로 통과",
+        "description": "연소득이 정확히 1억 (경계값) 이상이면 자산이 0이어도 자격 통과해야 한다.\n",
+        "requires": [
+          "kac-criteria"
+        ],
+        "tags": [
+          "p0",
+          "kac",
+          "regulation",
+          "boundary"
+        ],
+        "steps": [
+          {
+            "label": "경계값 통과 — 소득 1억, 자산 0",
+            "act": {
+              "plugin": "kac",
+              "driver": "validate-kac-criteria",
+              "payload": {
+                "annualIncomeKrw": 100000000,
+                "financialAssetsKrw": 0
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.result.ok",
+                "value": true,
+                "label": "ok=true"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.result.meetsIncome",
+                "value": true,
+                "label": "소득 충족"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.result.meetsAssets",
+                "value": false,
+                "label": "자산 미충족"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.result.reason",
+                "value": "meets-income",
+                "label": "reason=meets-income"
+              }
+            ],
+            "capture": "result"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "경계값 통과 — 소득 1억, 자산 0",
+          "capture": "result",
+          "output": {
+            "ok": true,
+            "meetsIncome": true,
+            "meetsAssets": false,
+            "reason": "meets-income"
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "ok=true",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": true,
+              "actual": true
+            },
+            {
+              "type": "equals",
+              "label": "소득 충족",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": true,
+              "actual": true
+            },
+            {
+              "type": "equals",
+              "label": "자산 미충족",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": false,
+              "actual": false
+            },
+            {
+              "type": "equals",
+              "label": "reason=meets-income",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "meets-income",
+              "actual": "meets-income"
+            }
+          ],
+          "passed": true,
+          "durationMs": 0,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 4,
+      "passedAssertions": 4,
+      "failedAssertions": 0,
+      "durationMs": 0,
+      "startedAt": "2026-05-18T11:28:13.267Z",
+      "completedAt": "2026-05-18T11:28:13.267Z",
+      "captures": {
+        "result": {
+          "ok": true,
+          "meetsIncome": true,
+          "meetsAssets": false,
+          "reason": "meets-income"
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "K-AC 자격 게이트 — 자산 5억으로 통과",
+        "description": "금융자산이 정확히 5억 (경계값) 이상이면 소득 0이어도 자격 통과해야 한다.\n",
+        "requires": [
+          "kac-criteria"
+        ],
+        "tags": [
+          "p0",
+          "kac",
+          "regulation",
+          "boundary"
+        ],
+        "steps": [
+          {
+            "label": "경계값 통과 — 소득 0, 자산 5억",
+            "act": {
+              "plugin": "kac",
+              "driver": "validate-kac-criteria",
+              "payload": {
+                "annualIncomeKrw": 0,
+                "financialAssetsKrw": 500000000
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.result.ok",
+                "value": true,
+                "label": "ok=true"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.result.meetsIncome",
+                "value": false,
+                "label": "소득 미충족"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.result.meetsAssets",
+                "value": true,
+                "label": "자산 충족"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.result.reason",
+                "value": "meets-assets",
+                "label": "reason=meets-assets"
+              }
+            ],
+            "capture": "result"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "경계값 통과 — 소득 0, 자산 5억",
+          "capture": "result",
+          "output": {
+            "ok": true,
+            "meetsIncome": false,
+            "meetsAssets": true,
+            "reason": "meets-assets"
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "ok=true",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": true,
+              "actual": true
+            },
+            {
+              "type": "equals",
+              "label": "소득 미충족",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": false,
+              "actual": false
+            },
+            {
+              "type": "equals",
+              "label": "자산 충족",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": true,
+              "actual": true
+            },
+            {
+              "type": "equals",
+              "label": "reason=meets-assets",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "meets-assets",
+              "actual": "meets-assets"
+            }
+          ],
+          "passed": true,
+          "durationMs": 0,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 4,
+      "passedAssertions": 4,
+      "failedAssertions": 0,
+      "durationMs": 0,
+      "startedAt": "2026-05-18T11:28:13.267Z",
+      "completedAt": "2026-05-18T11:28:13.267Z",
+      "captures": {
+        "result": {
+          "ok": true,
+          "meetsIncome": false,
+          "meetsAssets": true,
+          "reason": "meets-assets"
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "49인 잔여석 → tone 매핑 임계 동작",
+        "description": "seatTone(remaining): remaining<=0 → danger, <=5 → warn, else success.\nWizardView 사이드바·Step6Recruit Pill·향후 compliance dashboard에서 공유.\n",
+        "requires": [
+          "49-counter"
+        ],
+        "tags": [
+          "p0",
+          "forty-nine",
+          "ui-contract"
+        ],
+        "steps": [
+          {
+            "label": "remaining=0 (한도 도달) → danger",
+            "act": {
+              "plugin": "fund-formation",
+              "driver": "compute-seat-tone",
+              "payload": {
+                "remaining": 0
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.t0.tone",
+                "value": "danger"
+              }
+            ],
+            "capture": "t0"
+          },
+          {
+            "label": "remaining=3 (임박) → warn",
+            "act": {
+              "plugin": "fund-formation",
+              "driver": "compute-seat-tone",
+              "payload": {
+                "remaining": 3
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.t3.tone",
+                "value": "warn"
+              }
+            ],
+            "capture": "t3"
+          },
+          {
+            "label": "remaining=5 (경계값) → warn",
+            "act": {
+              "plugin": "fund-formation",
+              "driver": "compute-seat-tone",
+              "payload": {
+                "remaining": 5
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.t5.tone",
+                "value": "warn"
+              }
+            ],
+            "capture": "t5"
+          },
+          {
+            "label": "remaining=10 (여유) → success",
+            "act": {
+              "plugin": "fund-formation",
+              "driver": "compute-seat-tone",
+              "payload": {
+                "remaining": 10
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.t10.tone",
+                "value": "success"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.t10.hardLimit",
+                "value": 49,
+                "label": "FORTY_NINE_HARD_LIMIT=49 상수 검증"
+              }
+            ],
+            "capture": "t10"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "remaining=0 (한도 도달) → danger",
+          "capture": "t0",
+          "output": {
+            "remaining": 0,
+            "tone": "danger",
+            "hardLimit": 49
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "equals(danger)",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "danger",
+              "actual": "danger"
+            }
+          ],
+          "passed": true,
+          "durationMs": 0,
+          "skipped": false
+        },
+        {
+          "label": "remaining=3 (임박) → warn",
+          "capture": "t3",
+          "output": {
+            "remaining": 3,
+            "tone": "warn",
+            "hardLimit": 49
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "equals(warn)",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "warn",
+              "actual": "warn"
+            }
+          ],
+          "passed": true,
+          "durationMs": 0,
+          "skipped": false
+        },
+        {
+          "label": "remaining=5 (경계값) → warn",
+          "capture": "t5",
+          "output": {
+            "remaining": 5,
+            "tone": "warn",
+            "hardLimit": 49
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "equals(warn)",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "warn",
+              "actual": "warn"
+            }
+          ],
+          "passed": true,
+          "durationMs": 0,
+          "skipped": false
+        },
+        {
+          "label": "remaining=10 (여유) → success",
+          "capture": "t10",
+          "output": {
+            "remaining": 10,
+            "tone": "success",
+            "hardLimit": 49
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "equals(success)",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "success",
+              "actual": "success"
+            },
+            {
+              "type": "equals",
+              "label": "FORTY_NINE_HARD_LIMIT=49 상수 검증",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 49,
+              "actual": 49
+            }
+          ],
+          "passed": true,
+          "durationMs": 0,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 5,
+      "passedAssertions": 5,
+      "failedAssertions": 0,
+      "durationMs": 0,
+      "startedAt": "2026-05-18T11:28:13.267Z",
+      "completedAt": "2026-05-18T11:28:13.267Z",
+      "captures": {
+        "t0": {
+          "remaining": 0,
+          "tone": "danger",
+          "hardLimit": 49
+        },
+        "t3": {
+          "remaining": 3,
+          "tone": "warn",
+          "hardLimit": 49
+        },
+        "t5": {
+          "remaining": 5,
+          "tone": "warn",
+          "hardLimit": 49
+        },
+        "t10": {
+          "remaining": 10,
+          "tone": "success",
+          "hardLimit": 49
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "K-AC 입력 정규화 — 음수·실수·공백 클램프",
+        "description": "priorInvestments/priorExits는 floor + Math.max(0, ...).\npreferredDomain은 trim 후 빈 문자열이면 null.\ndurationMonths가 0 또는 음수이면 null.\n",
+        "requires": [
+          "kac-normalize"
+        ],
+        "tags": [
+          "p1",
+          "kac",
+          "normalization"
+        ],
+        "steps": [
+          {
+            "label": "음수·실수·공백 입력 정규화",
+            "act": {
+              "plugin": "kac",
+              "driver": "normalize-kac-input",
+              "payload": {
+                "raw": {
+                  "phone": "  ",
+                  "birthYear": 1990,
+                  "annualIncomeKrw": 150000000,
+                  "financialAssetsKrw": 600000000,
+                  "hasIncomeProof": true,
+                  "hasAssetProof": false,
+                  "priorInvestments": -3,
+                  "priorExits": 2.7,
+                  "preferredDomain": "   ",
+                  "typicalCheckKrw": 0,
+                  "durationMonths": -1,
+                  "yearlyCapacityKrw": 0,
+                  "agreeRisk": true,
+                  "agreeLockup": true,
+                  "agreeGpEntrust": true,
+                  "agreeKac": true
+                }
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.norm.phone",
+                "value": null,
+                "label": "phone null (공백 trim)"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.norm.priorInvestments",
+                "value": 0,
+                "label": "음수 → 0"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.norm.priorExits",
+                "value": 2,
+                "label": "실수 → floor"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.norm.preferredDomain",
+                "value": null,
+                "label": "공백 → null"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.norm.typicalCheckKrw",
+                "value": null,
+                "label": "0 → null"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.norm.durationMonths",
+                "value": null,
+                "label": "음수 → null"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.norm.yearlyCapacityKrw",
+                "value": null,
+                "label": "0 → null"
+              }
+            ],
+            "capture": "norm"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "음수·실수·공백 입력 정규화",
+          "capture": "norm",
+          "output": {
+            "phone": null,
+            "birthYear": 1990,
+            "annualIncomeKrw": 150000000,
+            "financialAssetsKrw": 600000000,
+            "incomeProofUrl": "placeholder://income/mpb4ejf8",
+            "assetProofUrl": null,
+            "priorInvestments": 0,
+            "priorExits": 2,
+            "preferredDomain": null,
+            "typicalCheckKrw": null,
+            "durationMonths": null,
+            "yearlyCapacityKrw": null,
+            "agreeRisk": true,
+            "agreeLockup": true,
+            "agreeGpEntrust": true,
+            "agreeKac": true
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "phone null (공백 trim)",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": null,
+              "actual": null
+            },
+            {
+              "type": "equals",
+              "label": "음수 → 0",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 0,
+              "actual": 0
+            },
+            {
+              "type": "equals",
+              "label": "실수 → floor",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 2,
+              "actual": 2
+            },
+            {
+              "type": "equals",
+              "label": "공백 → null",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": null,
+              "actual": null
+            },
+            {
+              "type": "equals",
+              "label": "0 → null",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": null,
+              "actual": null
+            },
+            {
+              "type": "equals",
+              "label": "음수 → null",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": null,
+              "actual": null
+            },
+            {
+              "type": "equals",
+              "label": "0 → null",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": null,
+              "actual": null
+            }
+          ],
+          "passed": true,
+          "durationMs": 1,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 7,
+      "passedAssertions": 7,
+      "failedAssertions": 0,
+      "durationMs": 1,
+      "startedAt": "2026-05-18T11:28:13.267Z",
+      "completedAt": "2026-05-18T11:28:13.268Z",
+      "captures": {
+        "norm": {
+          "phone": null,
+          "birthYear": 1990,
+          "annualIncomeKrw": 150000000,
+          "financialAssetsKrw": 600000000,
+          "incomeProofUrl": "placeholder://income/mpb4ejf8",
+          "assetProofUrl": null,
+          "priorInvestments": 0,
+          "priorExits": 2,
+          "preferredDomain": null,
+          "typicalCheckKrw": null,
+          "durationMonths": null,
+          "yearlyCapacityKrw": null,
+          "agreeRisk": true,
+          "agreeLockup": true,
+          "agreeGpEntrust": true,
+          "agreeKac": true
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "결성 영속화 — Fund + 5 LegalDocument + 5 LegalAuditLog 체인 + KvicSubmission",
+        "description": "PRD v0.3 Step 9가 정의한 결성 산출물이 DB에 모두 떨어지는지 통합 검증.\n\n1. probe GP를 ensure (idempotent)\n2. seed-fund-with-docs 드라이버로 Fund + 5 LegalDocument + 5 LegalAuditLog (hash chain) + KvicSubmission 생성\n3. inspector로 docs 5개, audit 5개, prevHash 체인이 끊김 없이 연결, KVIC 1건/UNSUBMITTED 확인\n4. teardown으로 probe-marked rows 전수 정리\n",
+        "requires": [
+          "fund-formation",
+          "legal-audit-chain",
+          "kvic-package"
+        ],
+        "tags": [
+          "p0",
+          "persistence",
+          "integration",
+          "e2e"
+        ],
+        "setup": [
+          {
+            "plugin": "fund-formation",
+            "type": "cleanup-probe-funds"
+          },
+          {
+            "plugin": "fund-formation",
+            "type": "gp-fixture",
+            "as": "gp"
+          }
+        ],
+        "steps": [
+          {
+            "label": "Fund + LegalDocument*5 + AuditLog*5 + KvicSubmission 영속화",
+            "act": {
+              "plugin": "fund-formation",
+              "driver": "seed-fund-with-docs",
+              "payload": {
+                "gpEmail": "probe-gp@igotfund.local"
+              }
+            },
+            "assert": [
+              {
+                "type": "gt",
+                "source": "$captures.fund.fundId.length",
+                "value": 0,
+                "label": "fundId 존재"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.fund.docIds.length",
+                "value": 5,
+                "label": "5 LegalDocument 생성"
+              }
+            ],
+            "capture": "fund"
+          },
+          {
+            "label": "LegalDocument 5종 카운트",
+            "inspect": {
+              "plugin": "fund-formation",
+              "inspector": "count-legal-docs-for-fund",
+              "payload": {
+                "fundName": "$captures.fund.fundName"
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.docs.count",
+                "value": 5,
+                "label": "docs=5"
+              }
+            ],
+            "capture": "docs"
+          },
+          {
+            "label": "LegalAuditLog 체인 검증",
+            "inspect": {
+              "plugin": "fund-formation",
+              "inspector": "verify-audit-chain",
+              "payload": {
+                "fundName": "$captures.fund.fundName"
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.chain.logsCount",
+                "value": 5,
+                "label": "audit logs=5"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.chain.validHashes",
+                "value": true,
+                "label": "모든 log.hash가 doc.hash와 일치"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.chain.prevLinks",
+                "value": true,
+                "label": "prevHash 체인이 끊김 없이 이어짐"
+              }
+            ],
+            "capture": "chain"
+          },
+          {
+            "label": "KvicSubmission 패키지 확인",
+            "inspect": {
+              "plugin": "fund-formation",
+              "inspector": "count-kvic-for-fund",
+              "payload": {
+                "fundName": "$captures.fund.fundName"
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.kvic.exists",
+                "value": true,
+                "label": "KvicSubmission 존재"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.kvic.status",
+                "value": "UNSUBMITTED",
+                "label": "초기 status=UNSUBMITTED"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.kvic.schemaVersion",
+                "value": "v0.3-probe",
+                "label": "packageJson schemaVersion 보존"
+              }
+            ],
+            "capture": "kvic"
+          }
+        ],
+        "teardown": [
+          {
+            "plugin": "fund-formation",
+            "type": "cleanup-probe-funds"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "Fund + LegalDocument*5 + AuditLog*5 + KvicSubmission 영속화",
+          "capture": "fund",
+          "output": {
+            "fundId": "cmpb4ejfy0001hc5uu60wm60d",
+            "slug": "probe-fund-formation-fund-mpb4ejfy",
+            "fundName": "probe-fund-formation-fund-mpb4ejfy",
+            "docIds": [
+              "cmpb4ejg10002hc5ustkvpzgo",
+              "cmpb4ejg50005hc5ugmtc7852",
+              "cmpb4ejg60008hc5u6sg9emjx",
+              "cmpb4ejg7000bhc5u9g664wi0",
+              "cmpb4ejg8000ehc5ugxy62828"
+            ]
+          },
+          "assertions": [
+            {
+              "type": "gt",
+              "label": "fundId 존재",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "> 0",
+              "actual": 25
+            },
+            {
+              "type": "equals",
+              "label": "5 LegalDocument 생성",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 5,
+              "actual": 5
+            }
+          ],
+          "passed": true,
+          "durationMs": 12,
+          "skipped": false
+        },
+        {
+          "label": "LegalDocument 5종 카운트",
+          "capture": "docs",
+          "output": {
+            "count": 5,
+            "fundName": "probe-fund-formation-fund-mpb4ejfy"
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "docs=5",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 5,
+              "actual": 5
+            }
+          ],
+          "passed": true,
+          "durationMs": 1,
+          "skipped": false
+        },
+        {
+          "label": "LegalAuditLog 체인 검증",
+          "capture": "chain",
+          "output": {
+            "validHashes": true,
+            "prevLinks": true,
+            "logsCount": 5
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "audit logs=5",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 5,
+              "actual": 5
+            },
+            {
+              "type": "equals",
+              "label": "모든 log.hash가 doc.hash와 일치",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": true,
+              "actual": true
+            },
+            {
+              "type": "equals",
+              "label": "prevHash 체인이 끊김 없이 이어짐",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": true,
+              "actual": true
+            }
+          ],
+          "passed": true,
+          "durationMs": 3,
+          "skipped": false
+        },
+        {
+          "label": "KvicSubmission 패키지 확인",
+          "capture": "kvic",
+          "output": {
+            "exists": true,
+            "status": "UNSUBMITTED",
+            "schemaVersion": "v0.3-probe"
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "KvicSubmission 존재",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": true,
+              "actual": true
+            },
+            {
+              "type": "equals",
+              "label": "초기 status=UNSUBMITTED",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "UNSUBMITTED",
+              "actual": "UNSUBMITTED"
+            },
+            {
+              "type": "equals",
+              "label": "packageJson schemaVersion 보존",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "v0.3-probe",
+              "actual": "v0.3-probe"
+            }
+          ],
+          "passed": true,
+          "durationMs": 2,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 9,
+      "passedAssertions": 9,
+      "failedAssertions": 0,
+      "durationMs": 48,
+      "startedAt": "2026-05-18T11:28:13.268Z",
+      "completedAt": "2026-05-18T11:28:13.316Z",
+      "captures": {
+        "gp": {
+          "id": "cmpb2q72r0000hc5h2f3hnrn3",
+          "email": "probe-gp@igotfund.local"
+        },
+        "fund": {
+          "fundId": "cmpb4ejfy0001hc5uu60wm60d",
+          "slug": "probe-fund-formation-fund-mpb4ejfy",
+          "fundName": "probe-fund-formation-fund-mpb4ejfy",
+          "docIds": [
+            "cmpb4ejg10002hc5ustkvpzgo",
+            "cmpb4ejg50005hc5ugmtc7852",
+            "cmpb4ejg60008hc5u6sg9emjx",
+            "cmpb4ejg7000bhc5u9g664wi0",
+            "cmpb4ejg8000ehc5ugxy62828"
+          ]
+        },
+        "docs": {
+          "count": 5,
+          "fundName": "probe-fund-formation-fund-mpb4ejfy"
+        },
+        "chain": {
+          "validHashes": true,
+          "prevLinks": true,
+          "logsCount": 5
+        },
+        "kvic": {
+          "exists": true,
+          "status": "UNSUBMITTED",
+          "schemaVersion": "v0.3-probe"
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "K-AC 영속화 — KAcApplication upsert + 검토 inbox 라우팅",
+        "description": "자격·약관 게이트 통과한 LP의 신청서가 DB에 PENDING 상태로 저장되고,\nADMIN/GP 리뷰어들에게 검토 inbox 메시지가 전송되는지 확인.\n\n1. probe LP + ADMIN 확보 (idempotent)\n2. seed-kac-application 드라이버로 upsert\n3. inspector로 status=PENDING / submittedAt 존재 / 약관 4종 true 확인\n4. ADMIN 리뷰어 inbox에 검토 메시지 카운트 ≥ 1\n",
+        "requires": [
+          "kac-persistence"
+        ],
+        "tags": [
+          "p0",
+          "kac",
+          "integration",
+          "e2e"
+        ],
+        "setup": [
+          {
+            "plugin": "kac",
+            "type": "cleanup-probe-kac"
+          },
+          {
+            "plugin": "kac",
+            "type": "lp-fixture",
+            "as": "lp"
+          },
+          {
+            "plugin": "kac",
+            "type": "admin-fixture",
+            "as": "admin"
+          }
+        ],
+        "steps": [
+          {
+            "label": "K-AC 신청 — 소득 1.5억, 자산 6억, 약관 동의",
+            "act": {
+              "plugin": "kac",
+              "driver": "seed-kac-application",
+              "payload": {
+                "lpEmail": "probe-lp@igotfund.local",
+                "raw": {
+                  "phone": "010-1234-5678",
+                  "birthYear": 1985,
+                  "annualIncomeKrw": 150000000,
+                  "financialAssetsKrw": 600000000,
+                  "hasIncomeProof": true,
+                  "hasAssetProof": true,
+                  "priorInvestments": 3,
+                  "priorExits": 1,
+                  "preferredDomain": "AI Agent",
+                  "typicalCheckKrw": 50000000,
+                  "durationMonths": 60,
+                  "yearlyCapacityKrw": 300000000,
+                  "agreeRisk": true,
+                  "agreeLockup": true,
+                  "agreeGpEntrust": true,
+                  "agreeKac": true
+                }
+              }
+            },
+            "assert": [
+              {
+                "type": "gt",
+                "source": "$captures.kac.applicationId.length",
+                "value": 0,
+                "label": "applicationId 존재"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.kac.status",
+                "value": "PENDING",
+                "label": "status=PENDING"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.kac.submittedAtPresent",
+                "value": true,
+                "label": "submittedAt 설정됨"
+              },
+              {
+                "type": "gt",
+                "source": "$captures.kac.inboxSentCount",
+                "value": 0,
+                "label": "리뷰어 inbox ≥ 1 (트랜잭션 안에서 발송)"
+              }
+            ],
+            "capture": "kac"
+          },
+          {
+            "label": "DB에서 신청서 재확인",
+            "inspect": {
+              "plugin": "kac",
+              "inspector": "get-kac-by-lp-email",
+              "payload": {
+                "lpEmail": "probe-lp@igotfund.local"
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.app.exists",
+                "value": true,
+                "label": "K-AC row 존재"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.app.status",
+                "value": "PENDING",
+                "label": "status=PENDING"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.app.allTermsAgreed",
+                "value": true,
+                "label": "4 약관 동의 저장"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.app.priorInvestments",
+                "value": 3,
+                "label": "priorInvestments=3"
+              }
+            ],
+            "capture": "app"
+          },
+          {
+            "label": "ADMIN/GP 리뷰어 inbox 메시지 라우팅 확인",
+            "inspect": {
+              "plugin": "kac",
+              "inspector": "count-inbox-for-reviewers",
+              "payload": {
+                "titleSubstring": "K-AC 적격 LP 신청"
+              }
+            },
+            "assert": [
+              {
+                "type": "gt",
+                "source": "$captures.inbox.count",
+                "value": 0,
+                "label": "리뷰어 inbox 메시지 ≥ 1"
+              },
+              {
+                "type": "gt",
+                "source": "$captures.inbox.reviewerCount",
+                "value": 0,
+                "label": "리뷰어 ≥ 1"
+              }
+            ],
+            "capture": "inbox"
+          }
+        ],
+        "teardown": [
+          {
+            "plugin": "kac",
+            "type": "cleanup-probe-kac"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "K-AC 신청 — 소득 1.5억, 자산 6억, 약관 동의",
+          "capture": "kac",
+          "output": {
+            "applicationId": "cmpb4ejh4000khc5ud8vy5qti",
+            "applicantId": "cmpb49087000jhcgvrw1aglyo",
+            "status": "PENDING",
+            "submittedAtPresent": true,
+            "inboxSentCount": 6
+          },
+          "assertions": [
+            {
+              "type": "gt",
+              "label": "applicationId 존재",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "> 0",
+              "actual": 25
+            },
+            {
+              "type": "equals",
+              "label": "status=PENDING",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "PENDING",
+              "actual": "PENDING"
+            },
+            {
+              "type": "equals",
+              "label": "submittedAt 설정됨",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": true,
+              "actual": true
+            },
+            {
+              "type": "gt",
+              "label": "리뷰어 inbox ≥ 1 (트랜잭션 안에서 발송)",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "> 0",
+              "actual": 6
+            }
+          ],
+          "passed": true,
+          "durationMs": 10,
+          "skipped": false
+        },
+        {
+          "label": "DB에서 신청서 재확인",
+          "capture": "app",
+          "output": {
+            "exists": true,
+            "status": "PENDING",
+            "submittedAtPresent": true,
+            "annualIncomeKrw": 150000000,
+            "financialAssetsKrw": 600000000,
+            "priorInvestments": 3,
+            "priorExits": 1,
+            "allTermsAgreed": true
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "K-AC row 존재",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": true,
+              "actual": true
+            },
+            {
+              "type": "equals",
+              "label": "status=PENDING",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "PENDING",
+              "actual": "PENDING"
+            },
+            {
+              "type": "equals",
+              "label": "4 약관 동의 저장",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": true,
+              "actual": true
+            },
+            {
+              "type": "equals",
+              "label": "priorInvestments=3",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 3,
+              "actual": 3
+            }
+          ],
+          "passed": true,
+          "durationMs": 1,
+          "skipped": false
+        },
+        {
+          "label": "ADMIN/GP 리뷰어 inbox 메시지 라우팅 확인",
+          "capture": "inbox",
+          "output": {
+            "count": 6,
+            "reviewerCount": 6
+          },
+          "assertions": [
+            {
+              "type": "gt",
+              "label": "리뷰어 inbox 메시지 ≥ 1",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "> 0",
+              "actual": 6
+            },
+            {
+              "type": "gt",
+              "label": "리뷰어 ≥ 1",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "> 0",
+              "actual": 6
+            }
+          ],
+          "passed": true,
+          "durationMs": 1,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 10,
+      "passedAssertions": 10,
+      "failedAssertions": 0,
+      "durationMs": 32,
+      "startedAt": "2026-05-18T11:28:13.316Z",
+      "completedAt": "2026-05-18T11:28:13.348Z",
+      "captures": {
+        "lp": {
+          "id": "cmpb49087000jhcgvrw1aglyo",
+          "email": "probe-lp@igotfund.local"
+        },
+        "admin": {
+          "id": "cmpb49089000khcgviqdurdg5",
+          "email": "probe-admin@igotfund.local"
+        },
+        "kac": {
+          "applicationId": "cmpb4ejh4000khc5ud8vy5qti",
+          "applicantId": "cmpb49087000jhcgvrw1aglyo",
+          "status": "PENDING",
+          "submittedAtPresent": true,
+          "inboxSentCount": 6
+        },
+        "app": {
+          "exists": true,
+          "status": "PENDING",
+          "submittedAtPresent": true,
+          "annualIncomeKrw": 150000000,
+          "financialAssetsKrw": 600000000,
+          "priorInvestments": 3,
+          "priorExits": 1,
+          "allTermsAgreed": true
+        },
+        "inbox": {
+          "count": 6,
+          "reviewerCount": 6
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "K-AC 재제출 멱등성 — 두 번 제출해도 row는 1개",
+        "description": "동일 LP가 신청서를 두 번 제출하면 upsert 덕분에 같은 row를 업데이트한다.\ncount는 1, 최근 submittedAt이 반영.\n",
+        "requires": [
+          "kac-persistence"
+        ],
+        "tags": [
+          "p1",
+          "kac",
+          "idempotency"
+        ],
+        "setup": [
+          {
+            "plugin": "kac",
+            "type": "cleanup-probe-kac"
+          },
+          {
+            "plugin": "kac",
+            "type": "lp-fixture",
+            "as": "lp"
+          }
+        ],
+        "steps": [
+          {
+            "label": "두 번 제출",
+            "act": {
+              "plugin": "kac",
+              "driver": "submit-twice",
+              "payload": {
+                "lpEmail": "probe-lp@igotfund.local",
+                "raw": {
+                  "phone": "",
+                  "birthYear": 1990,
+                  "annualIncomeKrw": 120000000,
+                  "financialAssetsKrw": 0,
+                  "hasIncomeProof": true,
+                  "hasAssetProof": false,
+                  "priorInvestments": 1,
+                  "priorExits": 0,
+                  "preferredDomain": "Vertical AI",
+                  "typicalCheckKrw": 30000000,
+                  "durationMonths": 48,
+                  "yearlyCapacityKrw": 100000000,
+                  "agreeRisk": true,
+                  "agreeLockup": true,
+                  "agreeGpEntrust": true,
+                  "agreeKac": true
+                }
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.dup.applicationCount",
+                "value": 1,
+                "label": "row 1개 (upsert)"
+              }
+            ],
+            "capture": "dup"
+          }
+        ],
+        "teardown": [
+          {
+            "plugin": "kac",
+            "type": "cleanup-probe-kac"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "두 번 제출",
+          "capture": "dup",
+          "output": {
+            "applicationCount": 1,
+            "lpId": "cmpb49087000jhcgvrw1aglyo"
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "row 1개 (upsert)",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 1,
+              "actual": 1
+            }
+          ],
+          "passed": true,
+          "durationMs": 3,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 1,
+      "passedAssertions": 1,
+      "failedAssertions": 0,
+      "durationMs": 5,
+      "startedAt": "2026-05-18T11:28:13.348Z",
+      "completedAt": "2026-05-18T11:28:13.353Z",
+      "captures": {
+        "lp": {
+          "id": "cmpb49087000jhcgvrw1aglyo",
+          "email": "probe-lp@igotfund.local"
+        },
+        "dup": {
+          "applicationCount": 1,
+          "lpId": "cmpb49087000jhcgvrw1aglyo"
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "청약권유 — \"원금 보장\" critical 키워드 감지",
+        "description": "scanSuasionText가 \"원금 보장\"을 critical로 잡고 ok=false를 반환하는지 확인.\n위저드 Step6/server action 양쪽에서 이 함수에 의존하므로 회귀 시 즉시 결성 차단이 풀려버린다.\n",
+        "requires": [
+          "solicitation-scan"
+        ],
+        "tags": [
+          "p0",
+          "suasion",
+          "regulation"
+        ],
+        "steps": [
+          {
+            "label": "scan 호출 — 원금 보장 포함",
+            "act": {
+              "plugin": "fund-formation",
+              "driver": "scan-suasion",
+              "payload": {
+                "text": "본 펀드는 원금 보장 약속을 드립니다."
+              }
+            },
+            "assert": [
+              {
+                "type": "gt",
+                "source": "$captures.scan.riskScore",
+                "value": 29,
+                "label": "riskScore ≥ 30 (critical 가중치)"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.scan.ok",
+                "value": false,
+                "label": "ok=false"
+              },
+              {
+                "type": "jsonpath",
+                "value": "critical",
+                "path": "$.issues[0].severity",
+                "label": "첫 issue가 critical"
+              }
+            ],
+            "capture": "scan"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "scan 호출 — 원금 보장 포함",
+          "capture": "scan",
+          "output": {
+            "riskScore": 35,
+            "ok": false,
+            "issues": [
+              {
+                "phrase": "원금 보장",
+                "start": 6,
+                "end": 11,
+                "severity": "critical",
+                "reason": "\"원금 보장\" — 자본시장법상 금지 표현 (유사수신)"
+              }
+            ],
+            "suggestion": "강한 표현이 감지되었습니다. 수정 후 다시 검수하세요."
+          },
+          "assertions": [
+            {
+              "type": "gt",
+              "label": "riskScore ≥ 30 (critical 가중치)",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "> 29",
+              "actual": 35
+            },
+            {
+              "type": "equals",
+              "label": "ok=false",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": false,
+              "actual": false
+            },
+            {
+              "type": "jsonpath",
+              "label": "첫 issue가 critical",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "critical",
+              "actual": "critical"
+            }
+          ],
+          "passed": true,
+          "durationMs": 1,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 3,
+      "passedAssertions": 3,
+      "failedAssertions": 0,
+      "durationMs": 1,
+      "startedAt": "2026-05-18T11:28:13.353Z",
+      "completedAt": "2026-05-18T11:28:13.354Z",
+      "captures": {
+        "scan": {
+          "riskScore": 35,
+          "ok": false,
+          "issues": [
+            {
+              "phrase": "원금 보장",
+              "start": 6,
+              "end": 11,
+              "severity": "critical",
+              "reason": "\"원금 보장\" — 자본시장법상 금지 표현 (유사수신)"
+            }
+          ],
+          "suggestion": "강한 표현이 감지되었습니다. 수정 후 다시 검수하세요."
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "청약권유 — 일반 텍스트는 통과",
+        "description": "scanSuasionText가 일반 안내문에 대해 issues=0, ok=true를 반환해야 한다.\nfalse positive로 결성이 차단되면 GP UX 손상.\n",
+        "requires": [
+          "solicitation-scan"
+        ],
+        "tags": [
+          "p0",
+          "suasion"
+        ],
+        "steps": [
+          {
+            "label": "일반 안내문 스캔",
+            "act": {
+              "plugin": "fund-formation",
+              "driver": "scan-suasion",
+              "payload": {
+                "text": "본 펀드는 AI Agent 도메인 분산투자 조합입니다. 약정·환매 제한은 약정서를 참고하세요."
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.scan.riskScore",
+                "value": 0,
+                "label": "riskScore=0"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.scan.ok",
+                "value": true,
+                "label": "ok=true"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.scan.issues.length",
+                "value": 0,
+                "label": "issues=0"
+              }
+            ],
+            "capture": "scan"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "일반 안내문 스캔",
+          "capture": "scan",
+          "output": {
+            "riskScore": 0,
+            "ok": true,
+            "issues": [],
+            "suggestion": "문제 없음 — 발송 가능"
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "riskScore=0",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 0,
+              "actual": 0
+            },
+            {
+              "type": "equals",
+              "label": "ok=true",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": true,
+              "actual": true
+            },
+            {
+              "type": "equals",
+              "label": "issues=0",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 0,
+              "actual": 0
+            }
+          ],
+          "passed": true,
+          "durationMs": 0,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 3,
+      "passedAssertions": 3,
+      "failedAssertions": 0,
+      "durationMs": 0,
+      "startedAt": "2026-05-18T11:28:13.354Z",
+      "completedAt": "2026-05-18T11:28:13.354Z",
+      "captures": {
+        "scan": {
+          "riskScore": 0,
+          "ok": true,
+          "issues": [],
+          "suggestion": "문제 없음 — 발송 가능"
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "K-AC 약관 게이트 — 약관 미동의 시 차단",
+        "description": "4개 약관(risk·lockup·gpEntrust·kac) 중 하나라도 미동의이면 ok=false.\nmissing 배열에 누락된 항목 식별 정보가 들어 있어야 한다.\n",
+        "requires": [
+          "kac-terms"
+        ],
+        "tags": [
+          "p0",
+          "kac",
+          "regulation"
+        ],
+        "steps": [
+          {
+            "label": "gpEntrust 미동의",
+            "act": {
+              "plugin": "kac",
+              "driver": "validate-kac-terms",
+              "payload": {
+                "agreeRisk": true,
+                "agreeLockup": true,
+                "agreeGpEntrust": false,
+                "agreeKac": true
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.result.ok",
+                "value": false,
+                "label": "ok=false"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.result.missing.length",
+                "value": 1,
+                "label": "누락 1개"
+              },
+              {
+                "type": "jsonpath",
+                "value": "gpEntrust",
+                "path": "$.missing[0]",
+                "label": "누락 항목=gpEntrust"
+              }
+            ],
+            "capture": "result"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "gpEntrust 미동의",
+          "capture": "result",
+          "output": {
+            "ok": false,
+            "missing": [
+              "gpEntrust"
+            ]
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "ok=false",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": false,
+              "actual": false
+            },
+            {
+              "type": "equals",
+              "label": "누락 1개",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 1,
+              "actual": 1
+            },
+            {
+              "type": "jsonpath",
+              "label": "누락 항목=gpEntrust",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "gpEntrust",
+              "actual": "gpEntrust"
+            }
+          ],
+          "passed": true,
+          "durationMs": 0,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 3,
+      "passedAssertions": 3,
+      "failedAssertions": 0,
+      "durationMs": 0,
+      "startedAt": "2026-05-18T11:28:13.354Z",
+      "completedAt": "2026-05-18T11:28:13.354Z",
+      "captures": {
+        "result": {
+          "ok": false,
+          "missing": [
+            "gpEntrust"
+          ]
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "K-AC 약관 게이트 — 4개 약관 모두 동의 시 통과",
+        "description": "validateKAcTerms는 4개 동의 시 ok=true, missing=[].",
+        "requires": [
+          "kac-terms"
+        ],
+        "tags": [
+          "p0",
+          "kac"
+        ],
+        "steps": [
+          {
+            "label": "전 약관 동의",
+            "act": {
+              "plugin": "kac",
+              "driver": "validate-kac-terms",
+              "payload": {
+                "agreeRisk": true,
+                "agreeLockup": true,
+                "agreeGpEntrust": true,
+                "agreeKac": true
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.result.ok",
+                "value": true,
+                "label": "ok=true"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.result.missing.length",
+                "value": 0,
+                "label": "missing 비어 있음"
+              }
+            ],
+            "capture": "result"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "전 약관 동의",
+          "capture": "result",
+          "output": {
+            "ok": true,
+            "missing": []
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "ok=true",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": true,
+              "actual": true
+            },
+            {
+              "type": "equals",
+              "label": "missing 비어 있음",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 0,
+              "actual": 0
+            }
+          ],
+          "passed": true,
+          "durationMs": 0,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 2,
+      "passedAssertions": 2,
+      "failedAssertions": 0,
+      "durationMs": 0,
+      "startedAt": "2026-05-18T11:28:13.354Z",
+      "completedAt": "2026-05-18T11:28:13.354Z",
+      "captures": {
+        "result": {
+          "ok": true,
+          "missing": []
+        }
+      }
+    }
+  ],
+  "manifest": {
+    "relPaths": [
+      "classify/01-mature.yaml",
+      "classify/02-case-a-revenue-no-corp.yaml",
+      "classify/03-case-b-idea-track.yaml",
+      "classify/04-case-c-mvp-corp.yaml",
+      "classify/05-fallback-low-confidence.yaml",
+      "criteria/01-blocks-unqualified.yaml",
+      "criteria/02-allows-by-income.yaml",
+      "criteria/03-allows-by-assets.yaml",
+      "forty-nine/01-seat-tone-thresholds.yaml",
+      "normalize/01-clamps-negatives.yaml",
+      "persistence/01-fund-creation-end-to-end.yaml",
+      "persistence/01-upsert-and-inbox.yaml",
+      "persistence/02-idempotent-resubmit.yaml",
+      "suasion/01-blocks-critical.yaml",
+      "suasion/02-allows-clean.yaml",
+      "terms/01-blocks-missing-agreement.yaml",
+      "terms/02-allows-full-consent.yaml"
+    ],
+    "concurrency": 1
+  }
+}

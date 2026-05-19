@@ -1,0 +1,24 @@
+name: Metrics — 출자 0원 안전 가드 (NaN/div-by-zero 방지)
+description: |
+  paidKrw=0이면 모든 ratio가 0 (denom=max(1,paidKrw)=1로 0/1=0).
+  estimateNav도 0을 반환해야 한다 (paidKrw<=0 가드).
+requires: [portfolio-metrics]
+tags: [p0, finance, metrics, edge]
+
+steps:
+  - label: 출자 0 metrics
+    act:
+      plugin: finance
+      driver: metrics
+      payload:
+        commitKrw: 100000000
+        paidKrw: 0
+        fundedAtIso: "2025-01-01T00:00:00.000Z"
+        distributions: []
+        asOfIso: "2026-01-01T00:00:00.000Z"
+    capture: m
+    assert:
+      - { type: equals, source: $captures.m.paidKrw, value: 0, label: paidKrw=0 보존 }
+      - { type: equals, source: $captures.m.dpi, value: 0, label: DPI=0 (NaN 방지) }
+      - { type: equals, source: $captures.m.rvpi, value: 0, label: RVPI=0 (NaN 방지) }
+      - { type: equals, source: $captures.m.navKrw, value: 0, label: NAV=0 (estimateNav 가드) }

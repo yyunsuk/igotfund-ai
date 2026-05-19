@@ -1,0 +1,1155 @@
+// igotfund-ai-solo — Prisma schema (v0.2)
+// Core entities for GP-first OS: GP, Fund, LP, Deal, Commitment, Distribution
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =====================================================================
+// USERS (생성가, LP, GP, Admin — single auth table)
+// =====================================================================
+
+enum UserRole {
+  ADMIN
+  GP
+  LP
+  FOUNDER
+}
+
+// P1-1 후속 — LP 법인/개인 구분 (KVIC 14종 — 법인LP 사업자등록증 첨부 조건).
+enum UserEntityType {
+  INDIVIDUAL // 자연인
+  CORPORATE  // 법인
+}
+
+enum GPScenario {
+  S1_ETF_MANAGER // 트랙레코드 보유 VC 심사역
+  S2_THEME_FUND // 도메인 전문가
+  S3_SOLO_CAPITALIST // 전업 GP
+  S4_CO_GP // 2~3인 협력
+  S5_ANCHOR_LP // 큰 LP가 작은 LP 데려옴
+  S6_FOUNDER_GP // EXIT 창업자
+  S7_DOMAIN_EXPERT // 의사·변호사·박사
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  avatarUrl    String?
+  role         UserRole
+  passwordHash String? // bcrypt hash (Credentials provider). null = invite-only/external.
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // GP fields
+  gpScenario         GPScenario?
+  gpThesis           String?     @db.Text // free-form 도메인·thesis
+  gpKacVerified      Boolean     @default(false) // K-AC 전문개인투자자 인증
+  gpKacAt            DateTime?
+  gpYearsExp         Int?
+  gpPriorExits       Int?
+  gpLpNps            Float?
+  gpResponseSlaHours Int?        @default(48)
+
+  // LP fields
+  lpKycPassed Boolean   @default(false)
+  lpKycAt     DateTime?
+  lpTaxRate   Float? // 한계세율 %
+  lpQualified Boolean   @default(false) // 적격 LP 여부
+  // P1-1 후속 — 법인 LP 식별. INDIVIDUAL(개인) | CORPORATE(법인).
+  // 법인 LP의 경우 KVIC 등록 시 사업자등록증 첨부 필수 (KBAN 14종).
+  entityType    UserEntityType @default(INDIVIDUAL)
+  corpBizNo     String?        // 법인등록번호 (CORPORATE 일 때)
+  corpName      String?        // 법인명 (LP가 법인일 때 corpName, 자연인일 때 null)
+
+  // Founder fields
+  founderCase     String? // A/B/C/Mature
+  founderTeam     Json? // PRD v2 — [{name, role}] 팀 구성 (멀티아이템 온보딩 L3)
+  founderProducts Json? // PRD v2 — [{name, summary}] 제품/서비스
+
+  managedFunds          Fund[]                 @relation("FundGP")
+  commitments           Commitment[]
+  foundedDeals          Deal[]                 @relation("DealFounder")
+  gpDealStatus          DealGpStatus[]
+  fundFavorites         FundFavorite[]
+  ddNotes               DdNote[]
+  irReports             IrReport[]
+  preference            UserPreference?
+  kacApplication        KAcApplication?        @relation("KAcApplicant")
+  founderDmChannels     DmChannel[]            @relation("FounderDmChannels")
+  gpDmChannels          DmChannel[]            @relation("GpDmChannels")
+  founderQuarterReports FounderQuarterReport[] @relation("FounderQuarterReports")
+
+  @@index([role])
+}
+
+// =====================================================================
+// FUND (펀드 — Blind Pool 주력, SPV 보조)
+// =====================================================================
+
+enum FundTrack {
+  A_BLIND_POOL // 5~30억, GP 분산
+  B_PER_DEAL // 1~5억, 1매물 1조합
+  C_HYBRID // Core + Side SPV
+}
+
+enum FundStatus {
+  // P1-1 — 결성계획 + 등록 2단계 흐름 반영.
+  // 기존 RAISING → CLOSED → INVESTING 흐름과 호환 유지 (RAISING = 결성계획 승인 후, CLOSED = 등록 승인).
+  DRAFT // 결성계획 작성 중 (P1-1)
+  PLAN_SUBMITTED // 결성계획 KVIC 제출 (P1-1)
+  PLAN_APPROVED // 결성계획 승인공문 수령 — LP 모집·출자 가능 (P1-1)
+  RAISING // 모집 중 (LP 약정 진행) — 기존
+  FUNDED // LP 출자 완료 — 결성총회 가능 (P1-1)
+  REGISTERING // 등록 신청 — KVIC 처리 대기 (P1-1)
+  CLOSED // 결성 완료 (등록 승인) — deal investment 가능 시점 — 기존
+  INVESTING // 운용 중 — 기존
+  WINDING_DOWN // 청산 중 — 기존
+  CLOSED_OUT // 종결 — 기존
+}
+
+model Fund {
+  id     String     @id @default(cuid())
+  name   String // "Agent Seed Fund 2026"
+  slug   String     @unique
+  domain String // "Agent SaaS"
+  thesis String     @db.Text
+  track  FundTrack
+  status FundStatus @default(RAISING)
+
+  // sizing (KRW)
+  targetSize   BigInt // 목표 결성액
+  raisedAmount BigInt  @default(0)
+  minCheck     BigInt // 최소 약정액
+  maxCheck     BigInt?
+
+  // schedule
+  raisingOpenAt  DateTime @default(now())
+  targetCloseAt  DateTime
+  durationMonths Int // 존속기간
+
+  // limits
+  maxLps Int @default(49) // 49인 한도
+
+  // RBI defaults
+  rbiCapMultiple Float @default(1.5)
+
+  gpId String
+  gp   User   @relation("FundGP", fields: [gpId], references: [id])
+
+  commitments        Commitment[]
+  deals              FundDeal[]
+  qa                 FundQA[]
+  irReports          IrReport[]
+  favorites          FundFavorite[]
+  kvicSubmission     KvicSubmission? @relation("FundKvic")
+  legalDocuments     LegalDocument[] @relation("FundLegalDocuments") // P0-0
+  // P0-1·P1-2 — 결성총회·조합인감
+  formationMeetingAt DateTime?
+  formationVenue     String?
+  stampImageR2Key    String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([domain])
+}
+
+// LP가 GP를 즐겨찾기
+model FundFavorite {
+  id        String   @id @default(cuid())
+  userId    String
+  fundId    String
+  user      User     @relation(fields: [userId], references: [id])
+  fund      Fund     @relation(fields: [fundId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([userId, fundId])
+}
+
+// =====================================================================
+// COMMITMENT (LP의 펀드 약정)
+// =====================================================================
+
+enum CommitmentStatus {
+  DRAFT
+  SIGNED // e-서명 완료
+  FUNDED // 출자금 입금 완료
+  CANCELLED
+}
+
+model Commitment {
+  id     String @id @default(cuid())
+  fundId String
+  lpId   String
+
+  amount BigInt // 약정액 (KRW)
+  status CommitmentStatus @default(DRAFT)
+
+  signedAt DateTime?
+  fundedAt DateTime?
+
+  // tax planning
+  expectedTaxRefund BigInt? // 예상 환급액
+
+  fund Fund @relation(fields: [fundId], references: [id])
+  lp   User @relation(fields: [lpId], references: [id])
+
+  distributions Distribution[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([fundId, lpId])
+  @@index([status])
+}
+
+// =====================================================================
+// DEAL (매물 — 창업가가 등재, GP가 검토·투자)
+// =====================================================================
+
+enum DealStage {
+  SCREENING // 1차 스크리닝
+  DD // 실사 중
+  NEGOTIATING // Term Sheet 협상
+  COMMITTED // 투자 확정
+  PASSED // 거절
+}
+
+enum DealCase {
+  A_REVENUE_NO_CORP // 매출有 + 法人無
+  B_IDEA_TRACK // 아이디어 + 트랙레코드
+  C_MVP_CORP // MVP + 法人
+  MATURE
+}
+
+model Deal {
+  id          String   @id @default(cuid())
+  companyName String
+  slug        String   @unique
+  oneLiner    String
+  domain      String // "Agent SaaS"
+  caseType    DealCase
+
+  // metrics
+  mrrKrw       BigInt? // 월매출
+  arrKrw       BigInt?
+  mrrGrowth30d Float?
+  paidUsers    Int?
+
+  // round
+  roundType String // "Seed", "Pre-A"
+  roundSize BigInt? // KRW
+  valuation BigInt?
+
+  // demo
+  demoUrl  String? // 1분 데모 임베드
+  videoUrl String?
+
+  // anonymized signal
+  blurb String @db.Text // GP·LP가 보는 익명 요약
+
+  founderId String
+  founder   User   @relation("DealFounder", fields: [founderId], references: [id])
+
+  fundDeals      FundDeal[]
+  gpStatuses     DealGpStatus[]
+  ddNotes        DdNote[]
+  quarterReports FounderQuarterReport[] @relation("DealQuarterReports")
+  exitProspects  ExitProspect[]         @relation("DealExitProspects")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([domain])
+  @@index([caseType])
+}
+
+// 매물 ↔ 펀드 (한 deal이 여러 펀드에 검토될 수 있음)
+model FundDeal {
+  id             String    @id @default(cuid())
+  fundId         String
+  dealId         String
+  stage          DealStage @default(SCREENING)
+  investedAmount BigInt? // 투자 확정 시 금액
+  investedAt     DateTime?
+
+  fund Fund @relation(fields: [fundId], references: [id])
+  deal Deal @relation(fields: [dealId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([fundId, dealId])
+  @@index([stage])
+}
+
+// GP별 매물 상태 (deal inbox)
+model DealGpStatus {
+  id      String    @id @default(cuid())
+  gpId    String
+  dealId  String
+  stage   DealStage @default(SCREENING)
+  score   Int? // GP 자가 점수 0~100
+  starred Boolean   @default(false)
+  notes   String?   @db.Text
+
+  gp   User @relation(fields: [gpId], references: [id])
+  deal Deal @relation(fields: [dealId], references: [id])
+
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  @@unique([gpId, dealId])
+}
+
+// LLM DD 노트 (typewriter render)
+model DdNote {
+  id     String @id @default(cuid())
+  dealId String
+  gpId   String
+
+  thesis         String @db.Text // GP의 thesis fit
+  market         String @db.Text
+  product        String @db.Text
+  team           String @db.Text
+  risks          String @db.Text
+  recommendation String @db.Text // "INVEST" / "PASS" / "MORE_DATA"
+
+  llmModel    String?
+  generatedAt DateTime @default(now())
+
+  deal Deal @relation(fields: [dealId], references: [id])
+  gp   User @relation(fields: [gpId], references: [id])
+
+  @@index([dealId])
+}
+
+// =====================================================================
+// IR REPORT (분기 보고서 — GP 작성, LP-facing)
+// =====================================================================
+
+model IrReport {
+  id       String @id @default(cuid())
+  fundId   String
+  authorId String // GP
+
+  quarter     String // "2026-Q2"
+  title       String
+  body        String    @db.Text
+  publishedAt DateTime?
+
+  fund   Fund @relation(fields: [fundId], references: [id])
+  author User @relation(fields: [authorId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([fundId, quarter])
+}
+
+// =====================================================================
+// QA (펀드 페이지 Q&A)
+// =====================================================================
+
+model FundQA {
+  id         String    @id @default(cuid())
+  fundId     String
+  question   String    @db.Text
+  answer     String?   @db.Text
+  askedById  String
+  askedAt    DateTime  @default(now())
+  answeredAt DateTime?
+
+  fund Fund @relation(fields: [fundId], references: [id])
+
+  @@index([fundId])
+}
+
+// =====================================================================
+// DISTRIBUTION (RBI 분배, EXIT 분배)
+// =====================================================================
+
+enum DistributionKind {
+  RBI // 매출쉐어 분배
+  DIVIDEND // 배당
+  EXIT_PROCEEDS // EXIT 분배
+}
+
+model Distribution {
+  id           String           @id @default(cuid())
+  commitmentId String
+  kind         DistributionKind
+  amount       BigInt
+  paidAt       DateTime
+  note         String?
+
+  commitment Commitment @relation(fields: [commitmentId], references: [id])
+
+  @@index([commitmentId])
+  @@index([paidAt])
+}
+
+// =====================================================================
+// COMPLIANCE (49인 카운터, 청약권유 스캔)
+// =====================================================================
+
+enum ComplianceSeverity {
+  SAFE
+  WARN
+  DANGER
+}
+
+model ComplianceEvent {
+  id        String             @id @default(cuid())
+  fundId    String?
+  kind      String // "49_THRESHOLD", "SUSPICIOUS_LANG", "SIX_MONTH_AGG"
+  severity  ComplianceSeverity
+  message   String
+  metadata  Json?
+  createdAt DateTime           @default(now())
+
+  @@index([severity])
+  @@index([createdAt])
+}
+
+// =====================================================================
+// INBOX (LP 인박스 — GP 메시지·IR·분배 알림·체험·시스템)
+// =====================================================================
+
+enum InboxKind {
+  GP_MSG
+  IR
+  DIST
+  TRY
+  SYSTEM
+}
+
+model InboxMessage {
+  id          String    @id @default(cuid())
+  recipientId String
+  kind        InboxKind
+  title       String
+  preview     String    @db.Text
+  fundName    String?
+  amount      BigInt?
+  ctaLabel    String?
+  ctaHref     String?
+  receivedAt  DateTime  @default(now())
+  unread      Boolean   @default(true)
+  pinned      Boolean   @default(false)
+
+  @@index([recipientId, receivedAt])
+  @@index([recipientId, unread])
+}
+
+// =====================================================================
+// USER PREFERENCES (settings 토글 저장)
+// =====================================================================
+
+model UserPreference {
+  userId    String   @id
+  // free-form toggle map: { [key: string]: boolean } — page가 자유롭게 키 정의
+  toggles   Json     @default("{}")
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// =====================================================================
+// K-AC 전문개인투자자 자격 신청 (5단계 wizard 결과 저장)
+// =====================================================================
+
+enum KAcStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model KAcApplication {
+  id          String    @id @default(cuid())
+  applicantId String    @unique
+  status      KAcStatus @default(DRAFT)
+
+  // Step 1 — 본인 정보
+  phone     String?
+  birthYear Int?
+
+  // Step 2 — 자산 증빙
+  annualIncomeKrw    BigInt?
+  financialAssetsKrw BigInt?
+  incomeProofUrl     String?
+  assetProofUrl      String?
+
+  // Step 3 — 투자 경험
+  priorInvestments Int     @default(0)
+  priorExits       Int     @default(0)
+  preferredDomain  String?
+
+  // Step 4 — 체크 사이즈·선호
+  typicalCheckKrw   BigInt?
+  durationMonths    Int?
+  yearlyCapacityKrw BigInt?
+
+  // Step 5 — 약관 동의
+  agreeRisk      Boolean @default(false)
+  agreeLockup    Boolean @default(false)
+  agreeGpEntrust Boolean @default(false)
+  agreeKac       Boolean @default(false)
+
+  submittedAt     DateTime?
+  reviewedAt      DateTime?
+  reviewerId      String?
+  rejectionReason String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  applicant User @relation("KAcApplicant", fields: [applicantId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+}
+
+// =====================================================================
+// GP-Founder DM (1:1 channel — LP는 절대 끼지 않음)
+// Lead GP 1명 + co-GP 0~2명 = founder 한 명당 최대 3 채널.
+// =====================================================================
+
+model DmChannel {
+  id            String    @id @default(cuid())
+  founderId     String
+  gpId          String
+  createdAt     DateTime  @default(now())
+  lastMessageAt DateTime?
+
+  founder  User        @relation("FounderDmChannels", fields: [founderId], references: [id], onDelete: Cascade)
+  gp       User        @relation("GpDmChannels", fields: [gpId], references: [id], onDelete: Cascade)
+  messages DmMessage[]
+
+  @@unique([founderId, gpId])
+  @@index([founderId])
+  @@index([gpId])
+}
+
+model DmMessage {
+  id        String    @id @default(cuid())
+  channelId String
+  senderId  String
+  body      String    @db.Text
+  createdAt DateTime  @default(now())
+  readAt    DateTime?
+
+  channel DmChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@index([channelId, createdAt])
+}
+
+// =====================================================================
+// SECONDARY LISTING (LP 매도 등록)
+// =====================================================================
+
+enum SecondaryListingStatus {
+  OPEN // 매도 등록 (LISTED)
+  MATCHING // 매수 의향자 발생 (PROPOSED)
+  APPROVED // GP 승인
+  SETTLED // 양도 체결 — ownership 이전 완료 (V3-9)
+  CLOSED // 종결 (구 호환 — SETTLED와 동의어로 폐기 예정)
+  CANCELLED
+}
+
+model SecondaryListing {
+  id           String                 @id @default(cuid())
+  sellerId     String
+  commitmentId String                 @unique
+  askPrice     BigInt
+  reason       String?
+  status       SecondaryListingStatus @default(OPEN)
+  buyerCount   Int                    @default(0)
+
+  // V3-9: 실거래 흐름
+  buyerId      String? // 매수 제안 LP
+  navAtListing BigInt? // 등록 시점 NAV (추정 또는 실 valuation)
+  proposedAt   DateTime?
+  approvedAt   DateTime? // GP 승인 시점
+  approvedBy   String? // 승인 GP id
+  settledAt    DateTime? // 양도 체결 시점
+  rejectReason String?
+
+  // 양도 완료 후 새 commitment id (transactional ownership 이전)
+  newCommitmentId String? @unique
+
+  // 수수료 — 매도 0.5% + 매수 0.5% (총 1%)
+  sellerFeeKrw BigInt @default(0)
+  buyerFeeKrw  BigInt @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sellerId])
+  @@index([buyerId])
+  @@index([status])
+}
+
+// =====================================================================
+// FOUNDER · TAX (매출 / 세무 일정 / 세무사)
+// =====================================================================
+
+model Revenue {
+  id         String   @id @default(cuid())
+  founderId  String
+  month      String // "2026-04"
+  amount     BigInt
+  source     String // "MRR · subs", "consulting"
+  recordedAt DateTime @default(now())
+
+  @@unique([founderId, month])
+  @@index([founderId])
+}
+
+enum TaxScheduleKind {
+  VAT
+  WITHHOLDING
+  CORP_TAX
+  INCOME_TAX
+}
+
+enum TaxScheduleStatus {
+  PENDING
+  IN_PROGRESS
+  DONE
+  OVERDUE
+}
+
+model TaxSchedule {
+  id        String            @id @default(cuid())
+  founderId String
+  kind      TaxScheduleKind
+  title     String
+  dueAt     DateTime
+  status    TaxScheduleStatus @default(PENDING)
+  amountKrw BigInt?
+  note      String?
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@index([founderId, dueAt])
+}
+
+model Accountant {
+  id           String   @id @default(cuid())
+  name         String
+  firmName     String
+  specialty    String // "스타트업·기술기업"
+  yearsExp     Int
+  hourlyKrw    BigInt
+  matchScore   Int // 0..100
+  introLine    String   @db.Text
+  contactEmail String
+  createdAt    DateTime @default(now())
+}
+
+// =====================================================================
+// FOUNDER · DATA ROOM (자료실 파일 + 열람 로그)
+// =====================================================================
+
+enum DataRoomCategory {
+  PITCH
+  FINANCIALS
+  PRODUCT
+  LEGAL
+  CAP_TABLE
+  OTHER
+}
+
+model DataRoomFile {
+  id         String           @id @default(cuid())
+  founderId  String
+  category   DataRoomCategory
+  name       String
+  fileSize   String // "2.4 MB"
+  fileBytes  Int? // 정확한 byte size (V3-12)
+  storageKey String? // R2 object key (V3-12 prod)
+  mimeType   String? // V3-12
+  version    String // "v3.1"
+  uploadedAt DateTime         @default(now())
+  shared     Boolean          @default(false) // 약정 LP 공유 여부
+
+  viewers DataRoomViewer[]
+
+  @@index([founderId, category])
+}
+
+enum ViewerRole {
+  GP
+  LP_COMMITTED
+  LP_EXTERNAL
+}
+
+model DataRoomViewer {
+  id          String     @id @default(cuid())
+  fileId      String
+  viewerHint  String // "GP-A2…" — anonymized display string
+  viewerRole  ViewerRole @default(LP_COMMITTED)
+  viewedAt    DateTime   @default(now())
+  durationSec Int?
+  pagesViewed Int?
+
+  file DataRoomFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@index([fileId, viewedAt])
+}
+
+// =====================================================================
+// LEGAL · DOCUMENT LIBRARY (정관·약정서 + hash chain audit)
+// =====================================================================
+
+enum LegalDocCategory {
+  CHARTER
+  LP_AGREEMENT
+  GP_AGREEMENT
+  PRIVACY
+  TERMS
+  DD_REPORT
+  // P0-1 — 결성 14종 필수 서류 (KBAN 매뉴얼)
+  FORMATION_MINUTES // 결성총회 의사록
+  RESOLUTION // 의결서 (서면결의서)
+  MEMBER_ROSTER // 조합원명부
+  CAPITAL_RECEIPT // 출자증표 (LP별 1매)
+  PRIVACY_CONSENT_GP // 개인(신용)정보 동의서 (GP용)
+  PRIVACY_CONSENT_LP // 개인(신용)정보 동의서 (LP용)
+  GP_EXPLANATION // GP 소명서 (전자서명 시 필수)
+  AUDIT_TRAIL // 모두싸인 감사추적증명서
+  STAMP_REGISTRY // 조합인감등록부
+  // P1-4 — 외부 발급 서류 업로드 슬롯 (GP가 PDF/JPG 업로드).
+  BANK_BALANCE_CERT // 잔액증명서 (신청일 전 7일 이내)
+  TAX_NO_CERT // 고유번호증 (관할세무서, 000-80-00000)
+  BANK_TXN_PROOF // 통장사본·거래내역 (출자이행 증명)
+  GP_CREDIT_REPORT // GP 신용정보조회서 (신청일 전 7일 이내)
+  CORP_LP_BIZREG // 법인 LP 사업자등록증
+  TRUST_AGREEMENT // 신탁 위탁계약서 (출자총액 20억 이상)
+  FORMATION_PLAN_APPROVAL // 결성계획 승인공문
+}
+
+enum LegalDocStatus {
+  DRAFT
+  SIGNING
+  COMPLETED
+  ARCHIVED
+}
+
+model LegalDocument {
+  id            String           @id @default(cuid())
+  category      LegalDocCategory
+  name          String
+  // P0-0 — fundId relation (기존 fundName만 있던 것을 정식 relation으로)
+  fundId        String?
+  fund          Fund?            @relation("FundLegalDocuments", fields: [fundId], references: [id], onDelete: SetNull)
+  fundName      String?
+  // P0-0 — LP별 사본 (CAPITAL_RECEIPT 등) 식별용
+  commitmentId  String?
+  version       String
+  signedCount   Int              @default(0)
+  totalRequired Int              @default(0)
+  uploadedAt    DateTime         @default(now())
+  signedAt      DateTime?
+  status        LegalDocStatus   @default(DRAFT)
+  hash          String
+  fileSize      String
+  // P0-0 — 본문 영속화. 텍스트 작은 문서는 body, PDF·바이너리는 bodyR2Key.
+  body          String?          @db.Text
+  bodyR2Key     String?
+  contentType   String           @default("text/plain")
+  // P1-4 — 외부 서류 발급일 (잔액증명·신용정보조회서 7일 이내 검증).
+  issuedAt      DateTime?
+
+  audits LegalAuditLog[]
+
+  @@index([category])
+  @@index([fundId])
+  @@index([commitmentId])
+}
+
+model LegalAuditLog {
+  id       String   @id @default(cuid())
+  docId    String
+  at       DateTime @default(now())
+  actor    String
+  action   String
+  hash     String
+  prevHash String
+
+  doc LegalDocument @relation(fields: [docId], references: [id], onDelete: Cascade)
+
+  @@index([at])
+}
+
+// =====================================================================
+// SYSTEM · INTEGRATION + EVENTS
+// =====================================================================
+
+enum IntegrationStatus {
+  HEALTHY
+  DEGRADED
+  DOWN
+}
+
+model Integration {
+  id        String            @id @default(cuid())
+  vendor    String // "NICE", "KCB", "DART"
+  category  String // "KYC", "DATA"
+  status    IntegrationStatus @default(HEALTHY)
+  latencyMs Int               @default(0)
+  lastCheck DateTime          @default(now())
+  note      String?
+
+  @@index([category])
+}
+
+enum SystemEventLevel {
+  INFO
+  WARN
+  ERROR
+}
+
+model SystemEvent {
+  id        String           @id @default(cuid())
+  level     SystemEventLevel
+  source    String // "AUTH", "BILLING", "INTEGRATION"
+  message   String
+  metadata  Json?
+  createdAt DateTime         @default(now())
+
+  @@index([createdAt])
+  @@index([level])
+}
+
+// =====================================================================
+// COMMUNITY (펀드 채널 / 도메인 리포트 / 이벤트 / GP 리뷰)
+// =====================================================================
+
+model FundChannel {
+  id            String    @id @default(cuid())
+  fundId        String    @unique
+  name          String
+  memberCount   Int       @default(0)
+  unreadCount   Int       @default(0)
+  lastMessage   String?
+  lastMessageAt DateTime?
+}
+
+model DomainReport {
+  id          String   @id @default(cuid())
+  domain      String
+  title       String
+  summary     String   @db.Text
+  authorName  String
+  publishedAt DateTime @default(now())
+  pages       Int      @default(0)
+
+  @@index([domain])
+}
+
+enum CommunityEventKind {
+  DINNER
+  DEMO_DAY
+  ROUNDTABLE
+  WEBINAR
+}
+
+model CommunityEvent {
+  id          String             @id @default(cuid())
+  kind        CommunityEventKind
+  title       String
+  hostName    String
+  startsAt    DateTime
+  location    String
+  capacity    Int                @default(20)
+  rsvpCount   Int                @default(0)
+  description String             @db.Text
+
+  rsvps EventRsvp[]
+
+  @@index([startsAt])
+}
+
+model EventRsvp {
+  id      String   @id @default(cuid())
+  eventId String
+  userId  String
+  rsvpAt  DateTime @default(now())
+
+  event CommunityEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+}
+
+model GpReview {
+  id           String   @id @default(cuid())
+  reviewerId   String // anonymized
+  reviewerHint String // "K-AC LP" 같은 익명 라벨
+  gpName       String
+  rating       Int // 1..5
+  body         String   @db.Text
+  createdAt    DateTime @default(now())
+
+  @@index([gpName])
+}
+
+// =====================================================================
+// LLM CALL AUDIT (PRD v3 V3-1 — 모든 AI 호출 history)
+// =====================================================================
+
+// =====================================================================
+// FOUNDER QUARTER REPORT (PRD v3 V3-3 — 분기 raw data + AI draft)
+// =====================================================================
+
+model FounderQuarterReport {
+  id        String @id @default(cuid())
+  founderId String
+  dealId    String
+  quarter   String // "2026 Q2"
+
+  // 창업가가 입력하는 raw data
+  mrrText       String? // 자유 텍스트 (₩720만 등)
+  paidUsersText String?
+  highlight     String? // 한 줄 하이라이트
+  comment       String? @db.Text // GP 코멘트
+
+  // LLM 자동 생성 draft (GP-facing, 검토·수정 전)
+  draftSummary    String?   @db.Text
+  draftHighlights String?   @db.Text
+  draftRisks      String?   @db.Text
+  draftNextPlan   String?   @db.Text
+  draftModel      String? // 'claude-opus-4-7' | 'mock'
+  draftAt         DateTime?
+
+  // GP review 흐름 (auto-send 차단)
+  status String @default("DRAFT") // DRAFT | REVIEWED | SENT
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  founder User @relation("FounderQuarterReports", fields: [founderId], references: [id])
+  deal    Deal @relation("DealQuarterReports", fields: [dealId], references: [id])
+
+  @@unique([dealId, quarter])
+  @@index([founderId])
+}
+
+model LlmCall {
+  id           String   @id @default(cuid())
+  feature      String // 'dd_note' | 'ir_draft' | 'gp_match' …
+  model        String // 'claude-opus-4-7' | 'mock'
+  status       String // 'ok' | 'error' | 'mock'
+  inputChars   Int
+  outputChars  Int
+  inputTokens  Int?
+  outputTokens Int?
+  latencyMs    Int
+  error        String?  @db.Text
+  refType      String? // 'deal' | 'fund' …
+  refId        String?
+  createdAt    DateTime @default(now())
+
+  @@index([feature])
+  @@index([createdAt])
+}
+
+// =====================================================================
+// KVIC SUBMISSION (PRD v3 V3-6 — 한국벤처투자(KVIC) e-제출 패키지 + 상태 추적)
+// =====================================================================
+
+enum KvicStatus {
+  UNSUBMITTED // 패키지 생성 완료, 미제출
+  SUBMITTED // KVIC에 e-제출 완료, 수리 대기
+  ACCEPTED // 수리 완료
+  REJECTED // 반려 (보완 필요)
+}
+
+// P1-1 — 결성계획 + 등록 2단계 흐름 트래커 (KvicSubmission.stage).
+enum KvicStage {
+  PLAN_PREPARING // 결성계획 작성 중
+  PLAN_SUBMITTED // 결성계획 KVIC 제출
+  PLAN_APPROVED // 결성계획 승인공문 수령
+  TAX_NO_ISSUED // 세무서에서 조합 고유번호 수령
+  BANK_ACCOUNT // 조합명 계좌 개설
+  RAISING // LP 모집 + e-서명
+  FUNDED // LP 출자 완료
+  FORMATION_MEETING // 결성총회 완료
+  REGISTRATION_SUBMITTED // 등록 신청 (14종 zip 제출)
+  REGISTERED // 등록 승인 — 조합 성립
+  REJECTED // 등록 반려
+}
+
+model KvicSubmission {
+  id     String @id @default(cuid())
+  fundId String @unique
+  gpId   String
+
+  packageJson Json // 결성 신고 패키지 (정관·약정서·방침서·LP명부 등)
+  status      KvicStatus @default(UNSUBMITTED)
+  // P1-1 — 11-state 외부 단계 트래커
+  stage       KvicStage  @default(PLAN_PREPARING)
+
+  submittedAt  DateTime?
+  acceptedAt   DateTime?
+  rejectedAt   DateTime?
+  rejectReason String?   @db.Text
+  // P1-1 — 단계별 timestamps
+  planSubmittedAt   DateTime?
+  planApprovedAt    DateTime?
+  registeredAt      DateTime?
+
+  // 외부 KVIC 시스템 reference (수동 입력)
+  externalRef String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  fund Fund @relation("FundKvic", fields: [fundId], references: [id], onDelete: Cascade)
+
+  @@index([gpId])
+  @@index([status])
+  @@index([stage])
+}
+
+// =====================================================================
+// E-SIGN REQUEST (PRD v3 V3-11 — 모두싸인 prod 통합)
+// =====================================================================
+
+enum EsignStatus {
+  CREATED // 발송 전
+  SENT // 모두싸인 발송 완료
+  VIEWED // 수신자 열람
+  SIGNED // 서명 완료
+  REJECTED // 서명 거절
+  EXPIRED // 만료
+  CANCELLED
+}
+
+model EsignRequest {
+  id           String  @id @default(cuid())
+  // 참조 — fund (결성 서명) 또는 commitment (LP 약정 서명) 어느 한쪽
+  fundId       String?
+  commitmentId String?
+
+  signerEmail String
+  signerName  String
+  signerRole  String // 'GP' | 'LP_COMMITTED'
+  docTitle    String
+  docCategory String // 'CHARTER' | 'LP_AGREEMENT' | 'GP_AGREEMENT'
+
+  // 외부 (모두싸인) reference
+  provider           String  @default("modusign") // 'modusign' | 'stub'
+  providerDocId      String? // modusign document id
+  providerEnvelopeId String?
+  signUrl            String? // signer 가 접속할 URL
+
+  // P0-2 — 본인인증 수단 (KBAN 매뉴얼: 이메일 단독은 불인정)
+  authMethod String? // 'EMAIL' | 'PASS' | 'CERTIFICATE' | 'KAKAO' | 'KB_MOBILE' | 'PHONE'
+
+  // P0-4 — 모두싸인 audit trail PDF (LegalDocument(AUDIT_TRAIL)로 영속화 + R2 key cache)
+  auditTrailR2Key String?
+  auditTrailDocId String? // LegalDocument(category=AUDIT_TRAIL).id
+
+  status       EsignStatus @default(CREATED)
+  sentAt       DateTime?
+  viewedAt     DateTime?
+  signedAt     DateTime?
+  rejectedAt   DateTime?
+  rejectReason String?
+
+  // webhook payload 보관 (audit)
+  lastWebhookAt   DateTime?
+  lastWebhookJson Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([fundId])
+  @@index([commitmentId])
+  @@index([providerDocId])
+  @@index([status])
+}
+
+// =====================================================================
+// EXIT PROSPECT (PRD v3 V3-10 — 4채 EXIT 매칭 보드)
+// =====================================================================
+
+enum ExitChannel {
+  ACQUIRE // M&A 인수
+  FELLO // Fello (해외 M&A 매칭)
+  THRIVE // Thrive (전략적 투자자)
+  GC // Going Concern (지속 운영 매도)
+}
+
+enum ExitStage {
+  SCREENING // 매칭 후보 수집
+  DUE_DILIGENCE // 실사
+  TERM_SHEET // Term Sheet 협상
+  CLOSING // 클로징 진행
+  CLOSED // 거래 완료
+  PASSED // 거절
+}
+
+model ExitProspect {
+  id      String      @id @default(cuid())
+  dealId  String
+  channel ExitChannel
+  stage   ExitStage   @default(SCREENING)
+
+  buyerName    String // 매수자명 (또는 가명)
+  buyerHint    String? // 매수자 익명 hint (e.g. "글로벌 SaaS 인수자 A")
+  buyerContact String? // 연락처/이메일
+
+  indicatedPriceKrw BigInt? // 인디케이션 가격
+  agreedPriceKrw    BigInt? // 합의 가격
+
+  notes       String?   @db.Text
+  contactedAt DateTime? // 최초 컨택일
+  closedAt    DateTime?
+
+  createdById String // GP 또는 admin
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  deal Deal @relation("DealExitProspects", fields: [dealId], references: [id], onDelete: Cascade)
+
+  @@index([dealId])
+  @@index([channel])
+  @@index([stage])
+}
+
+// =====================================================================
+// AML / KYC VERIFICATION LOG (PRD v3 V3-13 — NICE/KCB 어댑터 결과 audit)
+// =====================================================================
+
+enum AmlResult {
+  PASS
+  WARN
+  FAIL
+  PENDING
+}
+
+model AmlVerification {
+  id          String    @id @default(cuid())
+  subjectId   String // User.id
+  driver      String // 'mock' | 'nice' | 'kcb'
+  result      AmlResult
+  score       Int? // 0..100
+  externalRef String?
+  rawJson     Json?
+  errorText   String?
+  checkedAt   DateTime  @default(now())
+
+  @@index([subjectId])
+  @@index([driver])
+  @@index([checkedAt])
+}

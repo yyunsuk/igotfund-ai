@@ -1,0 +1,22 @@
+name: 청약권유 — "원금 보장" critical 키워드 감지
+description: |
+  scanSuasionText가 "원금 보장"을 critical로 잡고 ok=false를 반환하는지 확인.
+  위저드 Step6/server action 양쪽에서 이 함수에 의존하므로 회귀 시 즉시 결성 차단이 풀려버린다.
+requires: [solicitation-scan]
+tags: [p0, suasion, regulation]
+
+steps:
+  - label: scan 호출 — 원금 보장 포함
+    act:
+      plugin: fund-formation
+      driver: scan-suasion
+      payload:
+        text: "본 펀드는 원금 보장 약속을 드립니다."
+    capture: scan
+    assert:
+      - { type: gt, source: $captures.scan.riskScore, value: 29, label: riskScore ≥ 30 (critical 가중치) }
+      - { type: equals, source: $captures.scan.ok, value: false, label: ok=false }
+      - type: jsonpath
+        path: "$.issues[0].severity"
+        value: critical
+        label: 첫 issue가 critical

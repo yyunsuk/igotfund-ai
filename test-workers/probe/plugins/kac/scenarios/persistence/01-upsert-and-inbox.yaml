@@ -1,0 +1,72 @@
+name: K-AC 영속화 — KAcApplication upsert + 검토 inbox 라우팅
+description: |
+  자격·약관 게이트 통과한 LP의 신청서가 DB에 PENDING 상태로 저장되고,
+  ADMIN/GP 리뷰어들에게 검토 inbox 메시지가 전송되는지 확인.
+
+  1. probe LP + ADMIN 확보 (idempotent)
+  2. seed-kac-application 드라이버로 upsert
+  3. inspector로 status=PENDING / submittedAt 존재 / 약관 4종 true 확인
+  4. ADMIN 리뷰어 inbox에 검토 메시지 카운트 ≥ 1
+requires: [kac-persistence]
+tags: [p0, kac, integration, e2e]
+
+setup:
+  - { plugin: kac, type: cleanup-probe-kac }
+  - { plugin: kac, type: lp-fixture, as: lp }
+  - { plugin: kac, type: admin-fixture, as: admin }
+
+steps:
+  - label: K-AC 신청 — 소득 1.5억, 자산 6억, 약관 동의
+    act:
+      plugin: kac
+      driver: seed-kac-application
+      payload:
+        lpEmail: probe-lp@igotfund.local
+        raw:
+          phone: "010-1234-5678"
+          birthYear: 1985
+          annualIncomeKrw: 150000000
+          financialAssetsKrw: 600000000
+          hasIncomeProof: true
+          hasAssetProof: true
+          priorInvestments: 3
+          priorExits: 1
+          preferredDomain: "AI Agent"
+          typicalCheckKrw: 50000000
+          durationMonths: 60
+          yearlyCapacityKrw: 300000000
+          agreeRisk: true
+          agreeLockup: true
+          agreeGpEntrust: true
+          agreeKac: true
+    capture: kac
+    assert:
+      - { type: gt, source: $captures.kac.applicationId.length, value: 0, label: applicationId 존재 }
+      - { type: equals, source: $captures.kac.status, value: PENDING, label: status=PENDING }
+      - { type: equals, source: $captures.kac.submittedAtPresent, value: true, label: submittedAt 설정됨 }
+      - { type: gt, source: $captures.kac.inboxSentCount, value: 0, label: 리뷰어 inbox ≥ 1 (트랜잭션 안에서 발송) }
+
+  - label: DB에서 신청서 재확인
+    inspect:
+      plugin: kac
+      inspector: get-kac-by-lp-email
+      payload: { lpEmail: probe-lp@igotfund.local }
+    capture: app
+    assert:
+      - { type: equals, source: $captures.app.exists, value: true, label: K-AC row 존재 }
+      - { type: equals, source: $captures.app.status, value: PENDING, label: status=PENDING }
+      - { type: equals, source: $captures.app.allTermsAgreed, value: true, label: 4 약관 동의 저장 }
+      - { type: equals, source: $captures.app.priorInvestments, value: 3, label: priorInvestments=3 }
+
+  - label: ADMIN/GP 리뷰어 inbox 메시지 라우팅 확인
+    inspect:
+      plugin: kac
+      inspector: count-inbox-for-reviewers
+      payload: { titleSubstring: "K-AC 적격 LP 신청" }
+    capture: inbox
+    assert:
+      - { type: gt, source: $captures.inbox.count, value: 0, label: 리뷰어 inbox 메시지 ≥ 1 }
+      - { type: gt, source: $captures.inbox.reviewerCount, value: 0, label: 리뷰어 ≥ 1 }
+
+teardown:
+  - { plugin: kac, type: cleanup-probe-kac }

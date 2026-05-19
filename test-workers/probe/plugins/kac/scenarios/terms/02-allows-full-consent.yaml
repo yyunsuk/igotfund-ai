@@ -1,0 +1,19 @@
+name: K-AC 약관 게이트 — 4개 약관 모두 동의 시 통과
+description: validateKAcTerms는 4개 동의 시 ok=true, missing=[].
+requires: [kac-terms]
+tags: [p0, kac]
+
+steps:
+  - label: 전 약관 동의
+    act:
+      plugin: kac
+      driver: validate-kac-terms
+      payload:
+        agreeRisk: true
+        agreeLockup: true
+        agreeGpEntrust: true
+        agreeKac: true
+    capture: result
+    assert:
+      - { type: equals, source: $captures.result.ok, value: true, label: ok=true }
+      - { type: equals, source: $captures.result.missing.length, value: 0, label: "missing 비어 있음" }

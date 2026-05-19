@@ -1,0 +1,60 @@
+name: 결성 영속화 — Fund + 5 LegalDocument + 5 LegalAuditLog 체인 + KvicSubmission
+description: |
+  PRD v0.3 Step 9가 정의한 결성 산출물이 DB에 모두 떨어지는지 통합 검증.
+
+  1. probe GP를 ensure (idempotent)
+  2. seed-fund-with-docs 드라이버로 Fund + 5 LegalDocument + 5 LegalAuditLog (hash chain) + KvicSubmission 생성
+  3. inspector로 docs 5개, audit 5개, prevHash 체인이 끊김 없이 연결, KVIC 1건/UNSUBMITTED 확인
+  4. teardown으로 probe-marked rows 전수 정리
+requires: [fund-formation, legal-audit-chain, kvic-package]
+tags: [p0, persistence, integration, e2e]
+
+setup:
+  - { plugin: fund-formation, type: cleanup-probe-funds }
+  - { plugin: fund-formation, type: gp-fixture, as: gp }
+
+steps:
+  - label: Fund + LegalDocument*5 + AuditLog*5 + KvicSubmission 영속화
+    act:
+      plugin: fund-formation
+      driver: seed-fund-with-docs
+      payload:
+        gpEmail: probe-gp@igotfund.local
+    capture: fund
+    assert:
+      - { type: gt, source: $captures.fund.fundId.length, value: 0, label: fundId 존재 }
+      - { type: equals, source: $captures.fund.docIds.length, value: 5, label: 5 LegalDocument 생성 }
+
+  - label: LegalDocument 5종 카운트
+    inspect:
+      plugin: fund-formation
+      inspector: count-legal-docs-for-fund
+      payload: { fundName: $captures.fund.fundName }
+    capture: docs
+    assert:
+      - { type: equals, source: $captures.docs.count, value: 5, label: docs=5 }
+
+  - label: LegalAuditLog 체인 검증
+    inspect:
+      plugin: fund-formation
+      inspector: verify-audit-chain
+      payload: { fundName: $captures.fund.fundName }
+    capture: chain
+    assert:
+      - { type: equals, source: $captures.chain.logsCount, value: 5, label: audit logs=5 }
+      - { type: equals, source: $captures.chain.validHashes, value: true, label: 모든 log.hash가 doc.hash와 일치 }
+      - { type: equals, source: $captures.chain.prevLinks, value: true, label: prevHash 체인이 끊김 없이 이어짐 }
+
+  - label: KvicSubmission 패키지 확인
+    inspect:
+      plugin: fund-formation
+      inspector: count-kvic-for-fund
+      payload: { fundName: $captures.fund.fundName }
+    capture: kvic
+    assert:
+      - { type: equals, source: $captures.kvic.exists, value: true, label: KvicSubmission 존재 }
+      - { type: equals, source: $captures.kvic.status, value: UNSUBMITTED, label: 초기 status=UNSUBMITTED }
+      - { type: equals, source: $captures.kvic.schemaVersion, value: v0.3-probe, label: packageJson schemaVersion 보존 }
+
+teardown:
+  - { plugin: fund-formation, type: cleanup-probe-funds }

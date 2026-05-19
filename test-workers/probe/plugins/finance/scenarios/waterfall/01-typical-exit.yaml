@@ -1,0 +1,29 @@
+name: Waterfall — 일반 EXIT (sale 10억, raised 2억, cap 1.5x, carry 20%)
+description: |
+  1) LP 원금 회수 (raised까지): 2억
+  2) RBI cap 분배 (raised × cap - raised): 1억
+  3) GP carry (잔여 × carryRate): 700,000,000 × 0.2 = 1.4억
+  4) LP 추가 분배: 잔여 × (1-carry) = 5.6억
+  합계: 10억 = saleAmount.
+requires: [waterfall]
+tags: [p0, finance, waterfall]
+
+steps:
+  - label: 분배 계산
+    act:
+      plugin: finance
+      driver: waterfall
+      payload:
+        saleAmount: 1000000000
+        raised: 200000000
+        rbiCapMultiple: 1.5
+        carryRate: 0.2
+    capture: w
+    assert:
+      - { type: equals, source: $captures.w.lpPrincipal, value: 200000000, label: LP 원금 2억 회수 }
+      - { type: equals, source: $captures.w.rbi, value: 100000000, label: RBI cap 1억 }
+      - { type: equals, source: $captures.w.gpCarry, value: 140000000, label: GP carry 1.4억 }
+      - { type: equals, source: $captures.w.lpExtra, value: 560000000, label: LP 추가 분배 5.6억 }
+      - { type: equals, source: $captures.w.totalCheck, value: 1000000000, label: 합계 = saleAmount (보존) }
+      - { type: equals, source: $captures.w.totalLp, value: 860000000, label: LP 총 8.6억 (원금+RBI+추가) }
+      - { type: equals, source: $captures.w.totalGp, value: 140000000, label: GP 총 1.4억 (carry) }

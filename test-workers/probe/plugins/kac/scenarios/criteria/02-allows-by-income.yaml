@@ -1,0 +1,20 @@
+name: K-AC 자격 게이트 — 소득 1억으로 통과
+description: |
+  연소득이 정확히 1억 (경계값) 이상이면 자산이 0이어도 자격 통과해야 한다.
+requires: [kac-criteria]
+tags: [p0, kac, regulation, boundary]
+
+steps:
+  - label: 경계값 통과 — 소득 1억, 자산 0
+    act:
+      plugin: kac
+      driver: validate-kac-criteria
+      payload:
+        annualIncomeKrw: 100000000
+        financialAssetsKrw: 0
+    capture: result
+    assert:
+      - { type: equals, source: $captures.result.ok, value: true, label: ok=true }
+      - { type: equals, source: $captures.result.meetsIncome, value: true, label: 소득 충족 }
+      - { type: equals, source: $captures.result.meetsAssets, value: false, label: 자산 미충족 }
+      - { type: equals, source: $captures.result.reason, value: meets-income, label: reason=meets-income }

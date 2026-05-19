@@ -1,226 +1,243 @@
 ---
-doc: PRD — 투자자(Investor/LP)
+doc: PRD — 투자자(LP) 워크스페이스
 project: igotfund-ai-solo
-version: 0.2
-date: 2026-05-14
+version: 0.3
+date: 2026-05-15
 status: draft
-audience: 일반 엔젤 LP, 전문투자자, 고소득 직장인
-priority: 2nd persona (GP 1순위 다음)
+audience: 잠재 LP, 약정 LP, 외부 매수자(EXIT 시)
+priority: 2nd persona — GP의 큐레이션을 신뢰하는 펀드 약정자
 ---
 
-# PRD: 투자자(Investor/LP) — v0.2
+# PRD: 투자자(LP) 워크스페이스 — v0.3
 
-## v0.2 핵심 변화
+## v0.3 핵심 변화
 
-> 🔁 **v0.1 → v0.2**
-> - 매물 단위 청약 → **펀드 단위 약정 주력** (매물 청약은 Side SPV 보조)
-> - 매물 마켓플레이스 main → **GP 마켓플레이스 main**
-> - LP가 매물 선택 → **LP가 GP·펀드 thesis 선택**
-> - 시뮬레이터 매물 기반 → **펀드 단위 시뮬레이터** (분산투자 가정)
-> - 분기 IR을 매물에서 수신 → **펀드 GP가 작성한 통합 IR 수신**
-> - 신규: **Try Before Invest** — 펀드가 투자한 회사 직접 사용 카드
+> 🔁 **v0.2 → v0.3**
+> - v0.2가 정의한 펀드 단위 약정·Try Before Invest 위에서, **LP의 실 K-AC 인증·실 KYC·Secondary 실 거래·LLM DD 노트 열람**을 통합.
+> - **K-AC 협회 API 실 동기화** (자격 자동 확인 + 갱신 캘린더)
+> - **NICE/KCB AML 실 호출** (가입 시 자동 검증)
+> - **LLM DD 노트 열람** (GP가 작성한 DD 노트를 LP가 펀드 페이지에서 직접 확인)
+> - **Secondary 실 거래** (3년 lock-up 만료분 양도·양수)
+> - **자동 IR 수신** (GP가 LLM draft 검토·발송한 IR)
+> - **외부 GP 초대 흐름** (외부 GP 펀드에 LP가 합류)
+> - **자동 환급 신고** (조특법 16조 5월 자동 신고)
 
 ## 1. 비전 & 미션
 
-> **"커피 마시며 신뢰할 GP를 고르고, 펀드에 약정하고, 그 펀드가 투자한 AI 회사들을 직접 써본다. 세금 환급은 자동, 분배는 카톡으로."**
+> **"v0.2가 LP에게 '좋은 GP를 고르는 도구'를 줬다면, v0.3은 'LP가 진짜 K-AC 인증을 받고, 실 펀드에 약정하고, 분기 IR을 자동으로 받고, 3년 후 secondary로 일부 회수까지' 완주한다."**
 
-LP는 매물을 직접 평가하지 않는다. **GP를 평가**한다. 약정 후에는 GP의 큐레이션을 신뢰하고, 분기 보고를 받고, 환급·분배·EXIT을 자동으로 수령한다.
+LP의 자기 입증 시간 (KYC·증빙·약관·서명)을 v0.2의 평균 90분 → **v0.3 30분**으로 단축.
 
-## 2. 목표 페르소나 (v0.1 계승)
+## 2. 목표 페르소나
 
-### Primary
-- **김재현형** (45세, 강남 IT 임원, 종합소득 2.5억)
-- **박소영형** (38세, 의사·변호사, 1.5억+)
-- **이민호형** (42세, 시리얼 창업자/EXIT 엔젤)
+### Primary (v0.2 동일)
+- **반복 LP** (이미 K-AC 인증, 한 GP에 1~2회 출자 경험) — 박재현형
+- **신규 LP** (K-AC 신청 중, 첫 출자) — 김혜원형
+- **고소득 LP** (연소득 1.5억+, 절세 관심) — 최지수형
+- **휴면 LP** (3년 lock 만료 후 추가 약정 망설임) — 이민호형 (v0.3 secondary 타겟)
 
 ### Secondary
-- **전문투자자** (인원 제한 외, 별도 채널)
-- **법인 LP** (Phase 3+)
-- **외국인 거주자** (Phase 4)
+- **앵커 LP** (S5 시나리오의 lead LP)
+- **반복 LP** (다른 GP에서 만족 → 새 GP 펀드 합류)
 
-## 3. Core User Journey (v0.2)
+### Anti-Personas
+- 비K-AC 일반 개인 (K-AC 인증 안 받은 일반 투자자 — UI 차단)
+- 매물에 직접 영향 주려는 LP (단일 창구 GP 원칙)
+- 외부 매수자 (EXIT 실사룸만 별도)
+
+## 3. Core User Journey — LP 입장 (v0.3)
 
 ```
-[1] 가입 1분  → [2] KYC 5분 → [3] 적격성 자동
-                                        ↓
-[4] GP 마켓플레이스 — GP·thesis·트랙 비교 (10분)
-                                        ↓
-[5] 펀드 시뮬레이터 — 약정액·환급·분배·IRR
-                                        ↓
-[6] 펀드 약정 e-서명 5분 → [7] 출자금 입금 1분
-                                        ↓
-[8] 분기마다: ① 펀드 IR 수신 ② Try Before Invest 카드 ③ RBI 분배
-                                        ↓
-[9] 5월: 종합소득세 환급 자동화
-                                        ↓
-[10] 3년 후: 양도세 비과세, secondary 매도 또는 EXIT
+[1] 가입·KYC          → [2] K-AC 자격 실연동
+   NICE/KCB 실 호출      협회 API + 갱신 캘린더
+        ↓
+[3] GP 마켓플레이스   → [4] 펀드 페이지 + LLM DD 노트
+   GP·thesis 선택       매물 별 DD 노트 열람 (GP 작성)
+        ↓
+[5] 약정·청약권유    → [6] 출자집행·증빙 자동
+   3년 lock-up 동의      출자확인서 1h SLA
+        ↓
+[7] 분기 자동 IR 수신 → [8] Try Before Invest 매물 체험
+   GP가 LLM draft 검토    1분 데모 + LP 평점
+        ↓
+[9] 3년 후 Secondary   → [10] 다음 펀드 약정 또는 인출
+   양도 마켓 진입       자동 환급 (조특법 16조)
 ```
 
-**가입 → 첫 펀드 약정 30분 목표** (v0.1과 동일).
+**LP 1년 운영 부담**: v0.2 평균 90분 → **v0.3 30분** (66% 단축).
 
-## 4. User Stories (v0.2)
+## 4. User Stories (v0.3)
 
-### EPIC I1: 가입·KYC·적격성 (v0.1 동일)
-- I1.1~1.5 (v0.1 그대로)
+### EPIC I1: 가입·KYC (v0.3 — 실 AML)
 
-### EPIC I2: GP 마켓플레이스 (v0.2 NEW — main entry)
-- **I2.1 [v0.2]** LP는 GP list를 본다 (도메인·트랙·thesis·현 펀드·체크사이즈).
-- **I2.2 [v0.2]** GP 프로필 상세:
-  - 트랙레코드 (EXIT·IRR·관리 펀드 수)
-  - thesis (예: "Agent 도메인 시드 ₩2~5억")
-  - 현재 결성 중인 펀드 (사이즈·진척·잔여 슬롯·target close)
-  - 과거 펀드 성과 (IRR·EXIT count)
-  - LP 후기·NPS
-- **I2.3 [v0.2]** LP는 GP의 **'thesis 매물 큐'**를 미리 본다 — '이 GP가 검토 중인 deal 5건 anonymized'
-- **I2.4 [v0.2]** LP는 GP에게 'thesis 면담 신청' (1:1 또는 그룹)
-- **I2.5 [v0.2]** LP는 GP를 **즐겨찾기**·관심펀드 알림 등록
+- **I1.1** OAuth 가입 (v0.2 동일)
+- **I1.2 [v0.3 변경]** **NICE/KCB API 실 호출** AML 스코어링 (v0.2 mock → real)
+- **I1.3** 신원 인증 (휴대전화·신분증 OCR)
+- **I1.4 [v0.3 변경]** 약관 동의 — **자본시장법 + 단일 창구 GP 약정 명문화** (법무 의견서 반영)
+- **I1.5** 청약 권한 + lock-up 학습 자동
+- **I1.6 [v0.3 NEW]** 외부 GP 초대 링크를 통한 가입 — 영입 GP의 LP 풀로 자동 등록
 
-### EPIC I3: 펀드 페이지 & 검토 (v0.2 — 매물 페이지 대체)
-- **I3.1 [v0.2]** LP는 펀드 페이지에서:
-  - 펀드 thesis·도메인·체크사이즈·존속기간
-  - 결성 진척 (현재 ₩XX / 목표 ₩YY, M명/49)
-  - **현재 검토 중인 매물 5~10건** (anonymized 카드)
-  - **과거 펀드 성과** (이 GP가 운영했던 펀드 IRR)
-  - GP 의견서·thesis 노트
-  - 우선조건 (RBI 비중·청산우선 표준)
-- **I3.2 [v0.2]** LP는 펀드 페이지에서 **'펀드가 투자한 매물 1분 데모'**를 직접 사용해본다 (Try Before Invest)
-- **I3.3 [v0.2]** LP는 펀드 페이지의 Q&A 게시판에서 GP와 소통
-- **I3.4 [v0.2]** LP는 펀드 클로징 D-day·잔여 슬롯을 본다 (희소성)
+### EPIC I2: K-AC 자격 (v0.3 — 협회 실연동)
 
-### EPIC I4: 펀드 시뮬레이터 (v0.2 변경 — 분산투자 가정)
-- **I4.1 [v0.2 변경]** 약정액 슬라이더 → **실시간 환급액**
-- **I4.2 [v0.2 변경]** **펀드 전체 시뮬**: GP의 thesis 가정으로 8~15개 분산 후 IRR
-  - 시나리오: 평균 1.5x / 2x / 3x EXIT 가정 (분산 효과 자동 적용)
-  - RBI default tier: 만약 IPO·M&A 1건도 없어도 RBI 1.5x cap 회수
-- **I4.3** 본인 한계세율 입력 → 세후 IRR
-- **I4.4** 포트폴리오 분산 가이드 (이 펀드 + 기존 약정 → 도메인 분산도)
-- **I4.5** 시나리오 저장·공유 (v0.1 동일)
+- **I2.1 [v0.3 변경]** **K-AC 협회 API 자격 자동 동기화** (가입 후 자동, 6시간 주기)
+- **I2.2 [v0.3 변경]** K-AC 미보유 LP에게 **5단계 신청 wizard** + **실 협회 발송** (현재 admin 검토 대신 협회 직접 심사)
+- **I2.3** 자격 만료 90일 전 알림 + 갱신 마법사 (v0.2 동일)
+- **I2.4 [v0.3 NEW]** K-AC 자격 거절 시 사유 협회로부터 자동 수신 → LP에게 표시
 
-### EPIC I5: 펀드 약정 & e-서명 (v0.2 변경)
-- **I5.1 [v0.2 변경]** 약정 대상이 **'매물'** → **'펀드'**
-- **I5.2** e-서명 (모두싸인) — v0.1 동일
-- **I5.3** 가상계좌 발급 (펀드 명의) — v0.1 동일
-- **I5.4** 약관: 손실·3년 lock-up·청약권유 출처·**'GP에게 운용 일임'** 명시 (v0.2 추가)
+### EPIC I3: GP 마켓플레이스 (v0.2 동일)
 
-### EPIC I6: 출자금 입금 (v0.1 동일)
+### EPIC I4: 펀드 페이지 + LLM DD 노트 (v0.3 — 매물 별 DD 노트 열람)
 
-### EPIC I7: 증빙·세무 (v0.1 동일)
+- **I4.1** 펀드 thesis·트랙·매물 list (v0.2 동일)
+- **I4.2 [v0.3 NEW]** 펀드 내 매물별 **LLM DD 노트** 열람 (GP가 작성·승인한 노트만)
+  - 강점·약점·질문 3축
+  - GP가 수정한 코멘트 별도 표시
+- **I4.3** RBI cap·캐리·보수 명시 (v0.2 동일)
+- **I4.4** Try Before Invest 1분 데모 (v0.2 동일)
+- **I4.5 [v0.3 NEW]** LP가 매물 평점 (별 + 코멘트) → GP의 deal quality signal
 
-### EPIC I8: 포트폴리오 대시보드 (v0.2 — 펀드 기준)
-- **I8.1 [v0.2 변경]** 포트폴리오 단위 = **펀드**
-  - 약정 펀드 list (도메인·GP·약정액·진척)
-  - 각 펀드가 투자한 매물 list (anonymized 또는 disclosed)
-  - 펀드별 mark-to-market 가치
-- **I8.2** 세금 환급·분배 누계 (v0.1 동일)
-- **I8.3** 캐시플로우 차트 (v0.1 동일)
-- **I8.4** IRR 트래커 (v0.1 동일, 펀드 단위)
-- **I8.5** Lock-up 캘린더 (v0.1 동일)
+### EPIC I5: 약정·청약권유 (v0.2 동일)
 
-### EPIC I9: 분기 분배 & RBI 캐시플로우 (v0.2 — GP가 분배)
-- **I9.1** 분기 자동 분배 알림 — GP가 처리
-- **I9.2** 분배 내역 (펀드별·매물별 합산 분배액)
-- **I9.3** 세무 처리 가이드
+### EPIC I6: 출자집행·증빙 (v0.3 — 1h SLA 보장)
 
-### EPIC I10: 분기 IR 수신 (v0.2 — GP 작성)
-- **I10.1 [v0.2 변경]** 분기 종료 후 GP가 작성한 **통합 IR** 수신
-  - 펀드 전체 성과
-  - 펀드 매물별 진척 (회사명 disclosed for fund LPs)
-  - GP의 thesis 업데이트
-  - 다음 분기 deal pipeline
-- **I10.2** 좋아요·코멘트·미팅 신청 (GP 응답)
+- v0.2 그대로 + **출자확인서 1h SLA 자동 발급**
 
-### EPIC I11: Try Before Invest (v0.2 NEW)
-- **I11.1 [v0.2 NEW]** 분기 보고 메일에 **'펀드가 투자한 회사 직접 써보기'** 카드
-  - 1분 데모 임베드
-  - 'NPS 별점' 입력 → GP·창업가에 피드백
-- **I11.2 [v0.2 NEW]** 매월 LP에 '베타 테스터 자격' (펀드 회사의 신기능)
-- **I11.3 [v0.2 NEW]** LP 만족도가 펀드 NPS에 반영 → GP에게 deal quality signal
+### EPIC I7: 자료·증빙 (v0.2 동일)
 
-### EPIC I12: 5월 종합소득세 자동화 (v0.1 동일)
+### EPIC I8: 포트폴리오 (v0.2 동일)
 
-### EPIC I13: Secondary 매도 (v0.1 동일, Phase 3)
+### EPIC I9: 분배 수령 (v0.2 동일)
 
-### EPIC I14: 커뮤니티·인사이트 (v0.1 + 강화)
-- **I14.1 [v0.2]** **펀드별 LP 채널** (출자자 한정, anonymous 옵션)
-- **I14.2 [v0.2]** **도메인 인사이트** (월간 GP 큐레이션 리포트)
-- **I14.3 [v0.2]** **GP 평점·후기** (출자 후만)
-- **I14.4 [v0.2]** LP 위시리스트 (다음 펀드 알림)
-- **I14.5 [v0.2 NEW]** GP-LP Dinner / Demo Day 매물 회사 직접 만남
+### EPIC I10: 분기 IR (v0.3 — 자동 수신)
 
-## 5. Functional Requirements (v0.2)
+- **I10.1** GP가 작성한 분기 IR 인앱 노출 (v0.2 동일)
+- **I10.2 [v0.3 변경]** IR 자체가 **GP의 LLM draft + 검토 결과** (auto-send 차단, GP 30초 검토 후 발송)
+- **I10.3 [v0.3 NEW]** LP가 IR 코멘트·Q&A → GP 응답 SLA 24h
 
-| ID | Requirement | v0.1 변경 |
+### EPIC I11: Try Before Invest (v0.3 — 평점 활용)
+
+- **I11.1** 매물 1분 데모 (v0.2 동일)
+- **I11.2 [v0.3 NEW]** LP 평점 → GP의 deal quality signal로 자동 반영
+- **I11.3** 단일 창구 GP 원칙 (LP가 창업가 직접 접촉 X) — v0.2 동일
+
+### EPIC I12: 세무·환급 (v0.3 — 자동 신고)
+
+- v0.2 EPIC I12 + **조특법 16조 자동 신고** (5월 종합소득세 신고 시기)
+- LP 동의 후 국세청 e-제출 자동 (또는 PDF 다운로드)
+
+### EPIC I13: Secondary 실 거래 (v0.3 — 핵심)
+
+- **I13.1 [v0.3 NEW]** LP는 3년 lock-up 만료된 본인 지분을 secondary 양도 신청
+- **I13.2** 양도 희망가 입력 + NAV 시뮬 자동 비교
+- **I13.3 [v0.3 NEW]** 양수자 매칭 (자기 펀드 LP 풀 + 외부 K-AC LP 풀)
+- **I13.4** 양수자 동의 → GP 동의 → Admin 확인 → 거래 성사
+- **I13.5** 수수료 0.5% 양도 + 0.5% 양수 자동 청구
+- **I13.6** Secondary 거래 history 본인 화면에 표시 (취득가·양도가·자본이득)
+
+### EPIC I14: LP 커뮤니티 (v0.2 동일)
+
+### EPIC I15: GP-LP 1:1 채널 (v0.2 동일)
+
+### EPIC I16: 외부 GP 초대 흐름 (v0.3 — NEW)
+
+- **I16.1** 외부 GP가 자기 LP 풀 import 시 LP에게 초대 링크 발송
+- **I16.2** LP는 초대 링크로 가입 → 자동 영입 GP의 LP 풀로 등록
+- **I16.3** 영입 GP의 펀드에 우선 청약권 표시
+- **I16.4** LP가 동의 시 K-AC 자격 즉시 확인 (협회 API 실연동)
+
+## 5. Functional Requirements (v0.3)
+
+| ID | Requirement | v0.2 변경 |
 |---|---|---|
-| FR-I-01~03 | 가입·KYC·적격성 | (동일) |
-| FR-I-04 | **GP 마켓플레이스** | NEW |
-| FR-I-05 | 펀드 페이지 + 1분 데모 체험 | NEW |
-| FR-I-06 | NDA·데이터룸 (제한) | 변경 |
-| FR-I-07 | **펀드 시뮬레이터** | 변경 |
-| FR-I-08 | 펀드 약정 + e-서명 | 변경 |
-| FR-I-09 | 오픈뱅킹 출자금 입금 | — |
-| FR-I-10 | 출자확인서·증빙 자동 | — |
-| FR-I-11 | 포트폴리오 대시보드 (펀드 단위) | 변경 |
-| FR-I-12 | 분기 RBI 분배 (GP 처리) | 변경 |
-| FR-I-13 | 분기 IR 수신 (GP 작성) | 변경 |
-| FR-I-14 | 5월 종합소득세 자동화 | — |
-| FR-I-15 | **Try Before Invest 카드** | NEW |
-| FR-I-16 | Secondary 마켓 | (Phase 3) |
-| FR-I-17 | 펀드별 LP 채널 | NEW |
-| FR-I-18 | GP 평점·후기 | NEW |
-| FR-I-19 | 매물 비교 (Side SPV용) | 변경 |
-| FR-I-20 | 모바일 (분배·서명·체험 카드) | — |
+| FR-I-00 | OAuth 가입 (Google·카카오·네이버) | 동일 |
+| FR-I-01 | **NICE/KCB AML 실 호출** | **변경** (mock→real) |
+| FR-I-02 | **K-AC 협회 API 자격 동기화** | **변경** |
+| FR-I-03 | GP 마켓플레이스 | 동일 |
+| FR-I-04 | 펀드 페이지 (LLM DD 노트 포함) | **강화** |
+| FR-I-05 | Try Before Invest (LP 평점) | **강화** |
+| FR-I-06 | 약정·청약권유·e-서명 | 동일 |
+| FR-I-07 | 출자집행·증빙 (1h SLA) | 강화 |
+| FR-I-08 | 포트폴리오·MOIC·IRR | 동일 |
+| FR-I-09 | 분배 수령·환급 캘린더 | 동일 |
+| FR-I-10 | **분기 IR 자동 수신** (GP LLM draft) | **변경** |
+| FR-I-11 | **세무·환급 자동 신고** (조특법 16조) | **변경** |
+| FR-I-12 | **Secondary 실 거래** | **NEW** |
+| FR-I-13 | LP 커뮤니티 | 동일 |
+| FR-I-14 | GP-LP 1:1 채널 | 동일 |
+| FR-I-15 | **외부 GP 초대 흐름** | **NEW** |
+| FR-I-16 | **lock-up 만료 캘린더 + Secondary CTA** | **NEW** |
+| FR-I-17 | **자기 활동 dashboard** (열람·약정 history) | **NEW** |
 
-## 6. Non-Functional Requirements (v0.1 동일)
+## 6. Non-Functional Requirements (v0.3)
 
-## 7. Success Metrics (v0.2)
+- v0.2 모두 계승
+- **LP 자기 입증 평균 시간 ≤ 30분** (NICE/KCB 실연동 + K-AC API)
+- **출자확인서 1h SLA** (v0.2 24h → 1h)
+- **K-AC 자격 동기화 SLA**: 자동 6시간 주기, 수동 클릭 3초
+- **Secondary 거래 무결성**: 4-eyes (양도·양수·GP·Admin) + 7년 audit
 
-| KPI | v0.1 Y1 | v0.2 Y1 |
+## 7. Success Metrics (v0.3)
+
+| KPI | v0.2 Y1 | **v0.3 Y1 (6개월)** |
 |---|---|---|
-| 등록 LP | 500명 | 500명 (동일) |
-| KYC 통과 | 200명 | 200명 |
-| **펀드 약정 LP** (NEW) | — | **80명** |
-| 평균 약정액 | ₩2,500만 (매물별) | **₩5,000만 (펀드별)** |
-| 가입→첫 약정 전환율 | 10% | **15%** (GP가 운용해서 ↑) |
-| LP NPS | ≥50 | ≥60 |
-| 재투자율 (2번째 펀드 또는 후속 펀드 약정) | 30% | **50%** (GP 신뢰 효과) |
-| 세금환급 자동화 만족도 | ≥80% | ≥90% |
-| RBI 분배 정시률 | ≥95% | ≥99% |
-| Try Before Invest 체험률 (NEW) | — | ≥40% |
+| 가입 → KYC 완료율 | 70% | **80%** (NICE/KCB 실연동) |
+| KYC 평균 시간 | 90분 | **30분** |
+| K-AC 자격 보유 LP | 5명 | **20명** (외부 GP 1명 영입 LP 포함) |
+| 첫 약정 LP | 5명 | **15명** |
+| 평균 약정 금액 | ₩30M | **₩50M** |
+| 출자확인서 SLA | 24h | **1h** |
+| 분기 IR 열람률 | 60% | **75%** (자동 수신) |
+| Try Before Invest 사용률 | 30% | **50%** |
+| Secondary 거래 신청 | 0건 | **1~3건** (v0.3 PoC) |
+| 자동 환급 신고 사용률 | 0% | **80%** (5월) |
+| LP NPS | 75 | **80** |
 
-## 8. Persuasion Through Usage (v0.2)
+## 8. Persuasion Through Usage — LP 신뢰 모먼트 (v0.3)
 
 | 시점 | 트리거 | 가치 reveal |
 |---|---|---|
-| GP 마켓플레이스 진입 | 'GP 정한울 트랙: 카카오벤처스 7년, 2 EXIT, LP NPS 78' | 신뢰자본 즉시 visible |
-| 펀드 페이지 | 'thesis: Agent Seed — 검토 중 매물 5건, 1분 데모 가능' | 매물 직접 체험 |
-| 펀드 시뮬레이터 | '8~15개 분산 가정 → 4년 IRR 28%' | 다운사이드 캡 visible |
-| 약정 직후 | 환급 캘린더 + 'Try Before Invest 첫 카드 D-7' | 즉시 다음 가치 prereveal |
-| 분기 첫 IR | GP가 작성한 통합 IR + 매물 데모 카드 | "GP가 다 정리해서 보내준다" |
-| 첫 RBI 분배 | 카톡 푸시 '₩429,000 입금' | 약속 이행 |
-| 5월 첫 환급 | ₩1,386,000 자동 | 약속 이행 |
+| 가입 직후 | NICE/KCB 실 호출 3초 + K-AC 협회 동기화 3초 | "내 자격이 진짜 연동된다" |
+| 펀드 페이지 expand | LLM DD 노트 즉시 표시 (GP 작성·승인) | "GP의 분석을 그대로 볼 수 있다" |
+| 매물 데모 사용 | 1분 사용 후 별점 입력 → GP에 직접 시그널 | "내 평가가 펀드에 영향" |
+| 약정 직후 | 환급 캘린더·증빙 자동 발급 알림 | "이거 안 하면 손해" |
+| 분기 IR 수신 | GP 작성·검토한 IR 인앱 노출 | "분기마다 진짜 받는다" |
+| Lock-up 만료 D-30 | Secondary 양도 CTA + NAV 시뮬 | "출구 옵션이 진짜 있다" |
+| Secondary 거래 완료 | 자본이득 자동 계산 + 다음 펀드 추천 | "한 펀드 끝났으니 다음" |
+| 5월 종합소득세 | 조특법 16조 자동 신고 + 환급 추정 | "세금까지 자동" |
 
-## 9. Risks & Mitigations (v0.2)
+## 9. Risks & Mitigations (v0.3)
 
 | 리스크 | 완화 |
 |---|---|
-| **GP 실패 시 손실** | RBI default tier · 분산 8~15개 · GP 평점 시스템 |
-| **LP가 GP 못 믿어** | GP 마켓플레이스 투명 정보 + LP 후기 + 트랙레코드 visible |
-| **3년 lock-up 인지 부족** | 약정 시 명시 동의 + 연 1회 reminder |
-| **GP가 LP 무시** | LP NPS → GP 평점 → 신규 LP 매칭 약화. 시장 자정 |
-| **개인정보 유출** | SOC2·격리·접근로그 (v0.1 동일) |
+| **K-AC 협회 API 미공개** | 수기 업로드 fallback + Joey 직접 협회 컨택 |
+| **NICE/KCB API rate limit** | 큐잉 + cache + 일별 한도 모니터링 |
+| **Secondary 거래 분쟁** | 가격 결정 4-eyes (양도·양수·GP·외부 평가 선택) + audit |
+| **양수자 K-AC 자격 위반** | 거래 진입 시 자동 검증 차단 |
+| **LP가 GP·창업가 직접 연락 시도** | UI 차단 + 약관 + 감사 로그 |
+| **자동 IR LLM 오류** | GP 검토 강제 (auto-send 차단) |
+| **조특법 자동 신고 오류** | 4-eyes + LP 동의 + 수동 fallback |
+| (v0.2 모든 리스크 계승) | |
 
-## 10. Out of Scope (v0.1 동일)
+## 10. Out of Scope (v0.3)
 
-## 11. Dependencies (v0.2)
+- 외국인 LP / 외화 약정 (v0.4)
+- LP 커뮤니티 voting governance (v0.5)
+- LP 직접 매물 컨택 (단일 창구 GP 원칙)
+- LP가 GP를 평가하는 별점 시스템 (v0.4, NPS만 v0.3에서 운영)
+- Secondary 외부 매수자 (v0.3은 K-AC LP 풀 내만)
 
-- 관리자(GP) PRD ([../admin/prd.md](../admin/prd.md)) — GP 마켓플레이스·펀드 운영의 backend
-- 창업가 PRD ([../founder/prd.md](../founder/prd.md)) — 매물·1분 데모·분기 IR raw data
+## 11. Dependencies
 
-## 12. References (v0.2)
+- 관리자 PRD ([../admin/prd.md](../admin/prd.md)) — GP 작성 IR·LLM DD 노트·Secondary 거래 운영
+- 창업가 PRD ([../founder/prd.md](../founder/prd.md)) — 매물 1분 데모·raw data
+- 외부 API: **K-AC 협회 / NICE / KCB / 모두싸인(prod) / 오픈뱅킹 / Toss / 국세청 e-제출 / Claude Anthropic**
+- 법무 의견서 (Phase 0)
 
-- [Tinyseed](https://tinyseed.com/) — RBI Blind Pool LP 경험 (v0.2 신규)
-- [Calm Company Fund](https://calmfund.com/) — Founder-friendly Fund LP UX
-- [AngelList Funds](https://www.angellist.com/) — Fund LP 인터페이스
-- [Carta Investor Portal](https://carta.com/investor-portal/) — LP 표준
-- [Toss](https://toss.im/) — 한국 LP UX 표준
-- 조특법 16조 7항 (3년 양도세 비과세)
+## 12. References (v0.3 추가)
+
+- v0.2 references 모두 계승
+- [Forge](https://forgeglobal.com/) — 비상장 secondary 거래 reference (US)
+- [Hiive](https://hiive.com/) — secondary 가격 결정 메커니즘
+- [국세청 e-제출](https://hometax.go.kr) — 조특법 16조 자동 신고
+- [K-AC 협회 가이드 2026](https://www.kban.or.kr) — 자격 갱신 정책
+- 자본시장법 2026년 4월 개정 (LP 보호 강화 조항)

@@ -1,0 +1,27 @@
+name: Metrics — DPI/RVPI/TVPI/MOIC + 양의 IRR
+description: |
+  100M 출자, 2년 뒤 50M 분배 + NAV 150M → DPI=0.5, RVPI=1.5, TVPI=2.0, MOIC=2.0.
+  IRR은 양수 (~ 40% 범위)이어야 한다.
+requires: [portfolio-metrics]
+tags: [p0, finance, metrics]
+
+steps:
+  - label: metrics 계산 (NAV override)
+    act:
+      plugin: finance
+      driver: metrics
+      payload:
+        commitKrw: 100000000
+        paidKrw: 100000000
+        fundedAtIso: "2024-01-01T00:00:00.000Z"
+        distributions:
+          - { paidAtIso: "2025-06-01T00:00:00.000Z", amount: 50000000 }
+        navOverride: 150000000
+        asOfIso: "2026-01-01T00:00:00.000Z"
+    capture: m
+    assert:
+      - { type: equals, source: $captures.m.dpi, value: 0.5, label: "DPI=0.5 (분배 50M / 출자 100M)" }
+      - { type: equals, source: $captures.m.rvpi, value: 1.5, label: "RVPI=1.5 (NAV 150M / 출자 100M)" }
+      - { type: equals, source: $captures.m.tvpi, value: 2, label: "TVPI=2.0" }
+      - { type: equals, source: $captures.m.moic, value: 2, label: "MOIC=2.0 (=TVPI)" }
+      - { type: gt, source: $captures.m.irr, value: 0.2, label: IRR ≥ 20% (양의 IRR) }

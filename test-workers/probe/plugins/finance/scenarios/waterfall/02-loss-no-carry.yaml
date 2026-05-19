@@ -1,0 +1,24 @@
+name: Waterfall — Loss case (sale < raised, GP carry 없음)
+description: |
+  EXIT 매각액이 결성액보다 작으면 LP는 원금 일부만 회수, GP carry = 0.
+  자본보존이 깨지면 안 되므로 LP 원금이 saleAmount까지만 들어간다.
+requires: [waterfall]
+tags: [p0, finance, waterfall, loss]
+
+steps:
+  - label: 매각 1억, 결성 2억
+    act:
+      plugin: finance
+      driver: waterfall
+      payload:
+        saleAmount: 100000000
+        raised: 200000000
+        rbiCapMultiple: 1.5
+        carryRate: 0.2
+    capture: w
+    assert:
+      - { type: equals, source: $captures.w.lpPrincipal, value: 100000000, label: LP 원금 = saleAmount }
+      - { type: equals, source: $captures.w.rbi, value: 0, label: RBI 0 }
+      - { type: equals, source: $captures.w.gpCarry, value: 0, label: GP carry 0 (손실시 carry 없음) }
+      - { type: equals, source: $captures.w.lpExtra, value: 0, label: LP 추가 0 }
+      - { type: equals, source: $captures.w.totalCheck, value: 100000000, label: 합계 보존 }

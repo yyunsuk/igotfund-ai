@@ -1,0 +1,20 @@
+name: E-sign hash chain — 다른 payload는 다른 hash + 체인 길이 보존
+description: |
+  3개 payload를 chainHashes로 처리. 각 단계 hash가 모두 다르고 (distinct=true),
+  마지막 hash가 첫 hash와도 달라야 한다 (chain 진행 검증).
+requires: [esign-hash]
+tags: [p0, esign, hash, chain]
+
+steps:
+  - label: 3-step chain
+    act:
+      plugin: esign
+      driver: chain-hashes
+      payload:
+        seed: "GENESIS"
+        payloads: ["doc-1", "doc-2", "doc-3"]
+    capture: c
+    assert:
+      - { type: equals, source: $captures.c.length, value: 3, label: 3-step }
+      - { type: equals, source: $captures.c.distinct, value: true, label: 모든 hash 서로 다름 }
+      - { type: not_equals, source: $captures.c.first, value: $captures.c.last, label: 첫 hash ≠ 마지막 hash }

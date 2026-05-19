@@ -1,0 +1,48 @@
+name: Commitment — minCheck/maxCheck 게이트 (fund.minCheck=5천만, maxCheck=3억)
+description: |
+  fund 게이트가 server action과 driver 양쪽에서 동일하게 작동.
+  minCheck 미만이면 below-min, maxCheck 초과면 above-max 거부.
+requires: [commitment-lifecycle]
+tags: [p0, commitments, gates]
+
+setup:
+  - { plugin: commitments, type: cleanup-commitments }
+  - { plugin: commitments, type: commit-gp-fixture }
+  - { plugin: commitments, type: commit-lp-fixtures, config: { count: 1 } }
+  - { plugin: commitments, type: raising-fund-fixture }
+
+steps:
+  - label: minCheck 미달 (1천만 < 5천만) → below-min
+    act:
+      plugin: commitments
+      driver: create-draft
+      payload:
+        fundSlug: probe-commitment-fund-slug
+        lpEmail: probe-commit-lp-0@igotfund.local
+        amountKrw: 10000000
+    capture: under
+    assert:
+      - { type: equals, source: $captures.under.ok, value: false, label: 거부됨 }
+      - type: jsonpath
+        path: "$.reasons[0]"
+        value: below-min
+        label: reason=below-min
+
+  - label: maxCheck 초과 (4억 > 3억) → above-max
+    act:
+      plugin: commitments
+      driver: create-draft
+      payload:
+        fundSlug: probe-commitment-fund-slug
+        lpEmail: probe-commit-lp-0@igotfund.local
+        amountKrw: 400000000
+    capture: over
+    assert:
+      - { type: equals, source: $captures.over.ok, value: false, label: 거부됨 }
+      - type: jsonpath
+        path: "$.reasons[0]"
+        value: above-max
+        label: reason=above-max
+
+teardown:
+  - { plugin: commitments, type: cleanup-commitments }

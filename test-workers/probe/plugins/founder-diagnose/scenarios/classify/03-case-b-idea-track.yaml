@@ -1,0 +1,26 @@
+name: F1 진단 — Case B 분류 (아이디어 + 트랙레코드, MVP·매출 無)
+description: |
+  매출 X, 법인 X, MVP X, 트랙레코드 O → Case B (conviction 매칭).
+  Pre-Seed 라운드 권장.
+requires: [diagnose-classify]
+tags: [p0, diagnose, classification]
+
+steps:
+  - label: 아이디어 + 트랙 → Case B
+    act:
+      plugin: founder-diagnose
+      driver: classify-founder
+      payload:
+        answers:
+          hasRevenue: false
+          monthlyRevenueKrw: 0
+          hasCorp: false
+          hasMvp: false
+          hasTrackRecord: true
+          domain: "Cross-domain"
+          neededFundingKrw: 50000000
+    capture: res
+    assert:
+      - { type: equals, source: $captures.res.case, value: B_IDEA_TRACK, label: case=B_IDEA_TRACK }
+      - { type: equals, source: $captures.res.fitScore, value: 78, label: fitScore=78 }
+      - { type: equals, source: $captures.res.recommendedRoundType, value: Pre-Seed, label: roundType=Pre-Seed }

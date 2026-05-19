@@ -1,0 +1,21 @@
+name: K-AC 자격 게이트 — 소득·자산 모두 미달 시 차단
+description: |
+  자본시장법 시행령 § 11-2의 적격 LP 자격 (연소득 1억 OR 금융자산 5억) 둘 다 미달이면
+  validateKAcCriteria는 ok=false, reason=criteria-unmet를 반환한다.
+requires: [kac-criteria]
+tags: [p0, kac, regulation]
+
+steps:
+  - label: 미달 입력 — 소득 5천, 자산 2억
+    act:
+      plugin: kac
+      driver: validate-kac-criteria
+      payload:
+        annualIncomeKrw: 50000000
+        financialAssetsKrw: 200000000
+    capture: result
+    assert:
+      - { type: equals, source: $captures.result.ok, value: false, label: ok=false }
+      - { type: equals, source: $captures.result.meetsIncome, value: false, label: 소득 미충족 }
+      - { type: equals, source: $captures.result.meetsAssets, value: false, label: 자산 미충족 }
+      - { type: equals, source: $captures.result.reason, value: criteria-unmet, label: reason=criteria-unmet }

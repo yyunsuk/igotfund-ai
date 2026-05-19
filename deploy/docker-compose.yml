@@ -1,0 +1,35 @@
+# ==============================================================================
+# igotfund-ai-solo — Staging Compose (single container)
+# Runs on shared-network; host port 4321 → nginx upstream
+# ==============================================================================
+
+services:
+  igotfund-stg:
+    image: igotfund:${IMAGE_TAG:-latest}
+    container_name: igotfund-stg
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    environment:
+      - NODE_ENV=production
+      - PORT=4321
+      - HOSTNAME=0.0.0.0
+    ports:
+      - "127.0.0.1:4321:4321"
+    networks:
+      - shared-network
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 256M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  shared-network:
+    external: true

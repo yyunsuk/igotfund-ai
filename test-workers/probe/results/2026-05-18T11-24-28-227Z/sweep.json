@@ -1,0 +1,608 @@
+{
+  "summary": {
+    "results": [
+      {
+        "scenario": {
+          "name": "K-AC 입력 정규화 — 음수·실수·공백 클램프",
+          "description": "priorInvestments/priorExits는 floor + Math.max(0, ...).\npreferredDomain은 trim 후 빈 문자열이면 null.\ndurationMonths가 0 또는 음수이면 null.\n",
+          "requires": [
+            "kac-normalize"
+          ],
+          "tags": [
+            "p1",
+            "kac",
+            "normalization"
+          ],
+          "steps": [
+            {
+              "label": "음수·실수·공백 입력 정규화",
+              "act": {
+                "plugin": "kac",
+                "driver": "normalize-kac-input",
+                "payload": {
+                  "raw": {
+                    "phone": "  ",
+                    "birthYear": 1990,
+                    "annualIncomeKrw": 150000000,
+                    "financialAssetsKrw": 600000000,
+                    "hasIncomeProof": true,
+                    "hasAssetProof": false,
+                    "priorInvestments": -3,
+                    "priorExits": 2.7,
+                    "preferredDomain": "   ",
+                    "typicalCheckKrw": 0,
+                    "durationMonths": -1,
+                    "yearlyCapacityKrw": 0,
+                    "agreeRisk": true,
+                    "agreeLockup": true,
+                    "agreeGpEntrust": true,
+                    "agreeKac": true
+                  }
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.norm.phone",
+                  "value": null,
+                  "label": "phone null (공백 trim)"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.norm.priorInvestments",
+                  "value": 0,
+                  "label": "음수 → 0"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.norm.priorExits",
+                  "value": 2,
+                  "label": "실수 → floor"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.norm.preferredDomain",
+                  "value": null,
+                  "label": "공백 → null"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.norm.typicalCheckKrw",
+                  "value": null,
+                  "label": "0 → null"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.norm.durationMonths",
+                  "value": null,
+                  "label": "음수 → null"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.norm.yearlyCapacityKrw",
+                  "value": null,
+                  "label": "0 → null"
+                }
+              ],
+              "capture": "norm"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "음수·실수·공백 입력 정규화",
+            "capture": "norm",
+            "output": {
+              "phone": null,
+              "birthYear": 1990,
+              "annualIncomeKrw": 150000000,
+              "financialAssetsKrw": 600000000,
+              "incomeProofUrl": "placeholder://income/mpb49psb",
+              "assetProofUrl": null,
+              "priorInvestments": 0,
+              "priorExits": 2,
+              "preferredDomain": null,
+              "typicalCheckKrw": null,
+              "durationMonths": null,
+              "yearlyCapacityKrw": null,
+              "agreeRisk": true,
+              "agreeLockup": true,
+              "agreeGpEntrust": true,
+              "agreeKac": true
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "phone null (공백 trim)",
+                "passed": false,
+                "score": 0,
+                "weight": 1,
+                "expected": null,
+                "actual": {
+                  "phone": null,
+                  "birthYear": 1990,
+                  "annualIncomeKrw": 150000000,
+                  "financialAssetsKrw": 600000000,
+                  "incomeProofUrl": "placeholder://income/mpb49psb",
+                  "assetProofUrl": null,
+                  "priorInvestments": 0,
+                  "priorExits": 2,
+                  "preferredDomain": null,
+                  "typicalCheckKrw": null,
+                  "durationMonths": null,
+                  "yearlyCapacityKrw": null,
+                  "agreeRisk": true,
+                  "agreeLockup": true,
+                  "agreeGpEntrust": true,
+                  "agreeKac": true
+                }
+              },
+              {
+                "type": "equals",
+                "label": "음수 → 0",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 0,
+                "actual": 0
+              },
+              {
+                "type": "equals",
+                "label": "실수 → floor",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 2,
+                "actual": 2
+              },
+              {
+                "type": "equals",
+                "label": "공백 → null",
+                "passed": false,
+                "score": 0,
+                "weight": 1,
+                "expected": null,
+                "actual": {
+                  "phone": null,
+                  "birthYear": 1990,
+                  "annualIncomeKrw": 150000000,
+                  "financialAssetsKrw": 600000000,
+                  "incomeProofUrl": "placeholder://income/mpb49psb",
+                  "assetProofUrl": null,
+                  "priorInvestments": 0,
+                  "priorExits": 2,
+                  "preferredDomain": null,
+                  "typicalCheckKrw": null,
+                  "durationMonths": null,
+                  "yearlyCapacityKrw": null,
+                  "agreeRisk": true,
+                  "agreeLockup": true,
+                  "agreeGpEntrust": true,
+                  "agreeKac": true
+                }
+              },
+              {
+                "type": "equals",
+                "label": "0 → null",
+                "passed": false,
+                "score": 0,
+                "weight": 1,
+                "expected": null,
+                "actual": {
+                  "phone": null,
+                  "birthYear": 1990,
+                  "annualIncomeKrw": 150000000,
+                  "financialAssetsKrw": 600000000,
+                  "incomeProofUrl": "placeholder://income/mpb49psb",
+                  "assetProofUrl": null,
+                  "priorInvestments": 0,
+                  "priorExits": 2,
+                  "preferredDomain": null,
+                  "typicalCheckKrw": null,
+                  "durationMonths": null,
+                  "yearlyCapacityKrw": null,
+                  "agreeRisk": true,
+                  "agreeLockup": true,
+                  "agreeGpEntrust": true,
+                  "agreeKac": true
+                }
+              },
+              {
+                "type": "equals",
+                "label": "음수 → null",
+                "passed": false,
+                "score": 0,
+                "weight": 1,
+                "expected": null,
+                "actual": {
+                  "phone": null,
+                  "birthYear": 1990,
+                  "annualIncomeKrw": 150000000,
+                  "financialAssetsKrw": 600000000,
+                  "incomeProofUrl": "placeholder://income/mpb49psb",
+                  "assetProofUrl": null,
+                  "priorInvestments": 0,
+                  "priorExits": 2,
+                  "preferredDomain": null,
+                  "typicalCheckKrw": null,
+                  "durationMonths": null,
+                  "yearlyCapacityKrw": null,
+                  "agreeRisk": true,
+                  "agreeLockup": true,
+                  "agreeGpEntrust": true,
+                  "agreeKac": true
+                }
+              },
+              {
+                "type": "equals",
+                "label": "0 → null",
+                "passed": false,
+                "score": 0,
+                "weight": 1,
+                "expected": null,
+                "actual": {
+                  "phone": null,
+                  "birthYear": 1990,
+                  "annualIncomeKrw": 150000000,
+                  "financialAssetsKrw": 600000000,
+                  "incomeProofUrl": "placeholder://income/mpb49psb",
+                  "assetProofUrl": null,
+                  "priorInvestments": 0,
+                  "priorExits": 2,
+                  "preferredDomain": null,
+                  "typicalCheckKrw": null,
+                  "durationMonths": null,
+                  "yearlyCapacityKrw": null,
+                  "agreeRisk": true,
+                  "agreeLockup": true,
+                  "agreeGpEntrust": true,
+                  "agreeKac": true
+                }
+              }
+            ],
+            "passed": false,
+            "durationMs": 0,
+            "skipped": false
+          }
+        ],
+        "passed": false,
+        "weightedScore": 0.2857142857142857,
+        "totalAssertions": 7,
+        "passedAssertions": 2,
+        "failedAssertions": 5,
+        "durationMs": 6,
+        "startedAt": "2026-05-18T11:24:28.231Z",
+        "completedAt": "2026-05-18T11:24:28.237Z",
+        "captures": {
+          "norm": {
+            "phone": null,
+            "birthYear": 1990,
+            "annualIncomeKrw": 150000000,
+            "financialAssetsKrw": 600000000,
+            "incomeProofUrl": "placeholder://income/mpb49psb",
+            "assetProofUrl": null,
+            "priorInvestments": 0,
+            "priorExits": 2,
+            "preferredDomain": null,
+            "typicalCheckKrw": null,
+            "durationMonths": null,
+            "yearlyCapacityKrw": null,
+            "agreeRisk": true,
+            "agreeLockup": true,
+            "agreeGpEntrust": true,
+            "agreeKac": true
+          }
+        }
+      }
+    ],
+    "totalScenarios": 1,
+    "passed": 0,
+    "failed": 1,
+    "errored": 0,
+    "durationMs": 6,
+    "startedAt": "2026-05-18T11:24:28.231Z",
+    "completedAt": "2026-05-18T11:24:28.237Z"
+  },
+  "results": [
+    {
+      "scenario": {
+        "name": "K-AC 입력 정규화 — 음수·실수·공백 클램프",
+        "description": "priorInvestments/priorExits는 floor + Math.max(0, ...).\npreferredDomain은 trim 후 빈 문자열이면 null.\ndurationMonths가 0 또는 음수이면 null.\n",
+        "requires": [
+          "kac-normalize"
+        ],
+        "tags": [
+          "p1",
+          "kac",
+          "normalization"
+        ],
+        "steps": [
+          {
+            "label": "음수·실수·공백 입력 정규화",
+            "act": {
+              "plugin": "kac",
+              "driver": "normalize-kac-input",
+              "payload": {
+                "raw": {
+                  "phone": "  ",
+                  "birthYear": 1990,
+                  "annualIncomeKrw": 150000000,
+                  "financialAssetsKrw": 600000000,
+                  "hasIncomeProof": true,
+                  "hasAssetProof": false,
+                  "priorInvestments": -3,
+                  "priorExits": 2.7,
+                  "preferredDomain": "   ",
+                  "typicalCheckKrw": 0,
+                  "durationMonths": -1,
+                  "yearlyCapacityKrw": 0,
+                  "agreeRisk": true,
+                  "agreeLockup": true,
+                  "agreeGpEntrust": true,
+                  "agreeKac": true
+                }
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.norm.phone",
+                "value": null,
+                "label": "phone null (공백 trim)"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.norm.priorInvestments",
+                "value": 0,
+                "label": "음수 → 0"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.norm.priorExits",
+                "value": 2,
+                "label": "실수 → floor"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.norm.preferredDomain",
+                "value": null,
+                "label": "공백 → null"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.norm.typicalCheckKrw",
+                "value": null,
+                "label": "0 → null"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.norm.durationMonths",
+                "value": null,
+                "label": "음수 → null"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.norm.yearlyCapacityKrw",
+                "value": null,
+                "label": "0 → null"
+              }
+            ],
+            "capture": "norm"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "음수·실수·공백 입력 정규화",
+          "capture": "norm",
+          "output": {
+            "phone": null,
+            "birthYear": 1990,
+            "annualIncomeKrw": 150000000,
+            "financialAssetsKrw": 600000000,
+            "incomeProofUrl": "placeholder://income/mpb49psb",
+            "assetProofUrl": null,
+            "priorInvestments": 0,
+            "priorExits": 2,
+            "preferredDomain": null,
+            "typicalCheckKrw": null,
+            "durationMonths": null,
+            "yearlyCapacityKrw": null,
+            "agreeRisk": true,
+            "agreeLockup": true,
+            "agreeGpEntrust": true,
+            "agreeKac": true
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "phone null (공백 trim)",
+              "passed": false,
+              "score": 0,
+              "weight": 1,
+              "expected": null,
+              "actual": {
+                "phone": null,
+                "birthYear": 1990,
+                "annualIncomeKrw": 150000000,
+                "financialAssetsKrw": 600000000,
+                "incomeProofUrl": "placeholder://income/mpb49psb",
+                "assetProofUrl": null,
+                "priorInvestments": 0,
+                "priorExits": 2,
+                "preferredDomain": null,
+                "typicalCheckKrw": null,
+                "durationMonths": null,
+                "yearlyCapacityKrw": null,
+                "agreeRisk": true,
+                "agreeLockup": true,
+                "agreeGpEntrust": true,
+                "agreeKac": true
+              }
+            },
+            {
+              "type": "equals",
+              "label": "음수 → 0",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 0,
+              "actual": 0
+            },
+            {
+              "type": "equals",
+              "label": "실수 → floor",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 2,
+              "actual": 2
+            },
+            {
+              "type": "equals",
+              "label": "공백 → null",
+              "passed": false,
+              "score": 0,
+              "weight": 1,
+              "expected": null,
+              "actual": {
+                "phone": null,
+                "birthYear": 1990,
+                "annualIncomeKrw": 150000000,
+                "financialAssetsKrw": 600000000,
+                "incomeProofUrl": "placeholder://income/mpb49psb",
+                "assetProofUrl": null,
+                "priorInvestments": 0,
+                "priorExits": 2,
+                "preferredDomain": null,
+                "typicalCheckKrw": null,
+                "durationMonths": null,
+                "yearlyCapacityKrw": null,
+                "agreeRisk": true,
+                "agreeLockup": true,
+                "agreeGpEntrust": true,
+                "agreeKac": true
+              }
+            },
+            {
+              "type": "equals",
+              "label": "0 → null",
+              "passed": false,
+              "score": 0,
+              "weight": 1,
+              "expected": null,
+              "actual": {
+                "phone": null,
+                "birthYear": 1990,
+                "annualIncomeKrw": 150000000,
+                "financialAssetsKrw": 600000000,
+                "incomeProofUrl": "placeholder://income/mpb49psb",
+                "assetProofUrl": null,
+                "priorInvestments": 0,
+                "priorExits": 2,
+                "preferredDomain": null,
+                "typicalCheckKrw": null,
+                "durationMonths": null,
+                "yearlyCapacityKrw": null,
+                "agreeRisk": true,
+                "agreeLockup": true,
+                "agreeGpEntrust": true,
+                "agreeKac": true
+              }
+            },
+            {
+              "type": "equals",
+              "label": "음수 → null",
+              "passed": false,
+              "score": 0,
+              "weight": 1,
+              "expected": null,
+              "actual": {
+                "phone": null,
+                "birthYear": 1990,
+                "annualIncomeKrw": 150000000,
+                "financialAssetsKrw": 600000000,
+                "incomeProofUrl": "placeholder://income/mpb49psb",
+                "assetProofUrl": null,
+                "priorInvestments": 0,
+                "priorExits": 2,
+                "preferredDomain": null,
+                "typicalCheckKrw": null,
+                "durationMonths": null,
+                "yearlyCapacityKrw": null,
+                "agreeRisk": true,
+                "agreeLockup": true,
+                "agreeGpEntrust": true,
+                "agreeKac": true
+              }
+            },
+            {
+              "type": "equals",
+              "label": "0 → null",
+              "passed": false,
+              "score": 0,
+              "weight": 1,
+              "expected": null,
+              "actual": {
+                "phone": null,
+                "birthYear": 1990,
+                "annualIncomeKrw": 150000000,
+                "financialAssetsKrw": 600000000,
+                "incomeProofUrl": "placeholder://income/mpb49psb",
+                "assetProofUrl": null,
+                "priorInvestments": 0,
+                "priorExits": 2,
+                "preferredDomain": null,
+                "typicalCheckKrw": null,
+                "durationMonths": null,
+                "yearlyCapacityKrw": null,
+                "agreeRisk": true,
+                "agreeLockup": true,
+                "agreeGpEntrust": true,
+                "agreeKac": true
+              }
+            }
+          ],
+          "passed": false,
+          "durationMs": 0,
+          "skipped": false
+        }
+      ],
+      "passed": false,
+      "weightedScore": 0.2857142857142857,
+      "totalAssertions": 7,
+      "passedAssertions": 2,
+      "failedAssertions": 5,
+      "durationMs": 6,
+      "startedAt": "2026-05-18T11:24:28.231Z",
+      "completedAt": "2026-05-18T11:24:28.237Z",
+      "captures": {
+        "norm": {
+          "phone": null,
+          "birthYear": 1990,
+          "annualIncomeKrw": 150000000,
+          "financialAssetsKrw": 600000000,
+          "incomeProofUrl": "placeholder://income/mpb49psb",
+          "assetProofUrl": null,
+          "priorInvestments": 0,
+          "priorExits": 2,
+          "preferredDomain": null,
+          "typicalCheckKrw": null,
+          "durationMonths": null,
+          "yearlyCapacityKrw": null,
+          "agreeRisk": true,
+          "agreeLockup": true,
+          "agreeGpEntrust": true,
+          "agreeKac": true
+        }
+      }
+    }
+  ],
+  "manifest": {
+    "relPaths": [
+      "normalize/01-clamps-negatives.yaml"
+    ],
+    "filter": "normalize",
+    "concurrency": 1
+  }
+}

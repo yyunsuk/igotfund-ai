@@ -2,6 +2,7 @@
 node_modules/
 .env
 .env.local
+.env.*.local
 *.log
 .idea/
 .vscode/
@@ -12,3 +13,18 @@ out/
 .turbo/
 .cache/
 coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# prisma local
+/prisma/migrations/dev.db*
+
+# generated
+/generated/
+
+# deploy secrets (build/runtime env)
+deploy/.env.build.stg
+deploy/.env.production.stg
+
+# Claude Code internal state (lock files, scheduled tasks)
+.claude/

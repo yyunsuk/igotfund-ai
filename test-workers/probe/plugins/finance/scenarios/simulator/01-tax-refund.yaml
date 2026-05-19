@@ -1,0 +1,25 @@
+name: Simulator — 세금 환급 공식 (commit × tax × 1.155)
+description: |
+  조특법 16조 모델 + 지방세 가산 multiplier (1.155).
+  10M 약정 × 49.5% 세율 = 4.95M × 1.155 = 5,717,250원.
+requires: [simulator-calc]
+tags: [p0, finance, simulator, tax]
+
+steps:
+  - label: 최고세율 환급
+    act:
+      plugin: finance
+      driver: sim-refund
+      payload: { commit: 10000000, taxRatePct: 49.5 }
+    capture: r
+    assert:
+      - { type: equals, source: $captures.r.refund, value: 5717250, label: "5,717,250원" }
+
+  - label: 0% 세율 (저소득)
+    act:
+      plugin: finance
+      driver: sim-refund
+      payload: { commit: 10000000, taxRatePct: 0 }
+    capture: r0
+    assert:
+      - { type: equals, source: $captures.r0.refund, value: 0, label: 0원 }

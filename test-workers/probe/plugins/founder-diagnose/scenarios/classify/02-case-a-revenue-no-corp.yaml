@@ -1,0 +1,26 @@
+name: F1 진단 — Case A 분류 (매출 有 + 法人 無)
+description: |
+  매출은 있는데 법인이 없으면 Case A (RBI/SAFE 적합).
+  recommendedRoundType=Seed, fitScore=90.
+requires: [diagnose-classify]
+tags: [p0, diagnose, classification]
+
+steps:
+  - label: 매출 有 + 법인 無 → Case A
+    act:
+      plugin: founder-diagnose
+      driver: classify-founder
+      payload:
+        answers:
+          hasRevenue: true
+          monthlyRevenueKrw: 2000000
+          hasCorp: false
+          hasMvp: true
+          hasTrackRecord: false
+          domain: "Solo SaaS"
+          neededFundingKrw: 200000000
+    capture: res
+    assert:
+      - { type: equals, source: $captures.res.case, value: A_REVENUE_NO_CORP, label: case=A_REVENUE_NO_CORP }
+      - { type: equals, source: $captures.res.fitScore, value: 90, label: fitScore=90 }
+      - { type: equals, source: $captures.res.recommendedRoundType, value: Seed, label: roundType=Seed }

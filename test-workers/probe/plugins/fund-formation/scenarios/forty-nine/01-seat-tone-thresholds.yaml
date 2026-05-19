@@ -1,0 +1,32 @@
+name: 49인 잔여석 → tone 매핑 임계 동작
+description: |
+  seatTone(remaining): remaining<=0 → danger, <=5 → warn, else success.
+  WizardView 사이드바·Step6Recruit Pill·향후 compliance dashboard에서 공유.
+requires: [49-counter]
+tags: [p0, forty-nine, ui-contract]
+
+steps:
+  - label: remaining=0 (한도 도달) → danger
+    act: { plugin: fund-formation, driver: compute-seat-tone, payload: { remaining: 0 } }
+    capture: t0
+    assert:
+      - { type: equals, source: $captures.t0.tone, value: danger }
+
+  - label: remaining=3 (임박) → warn
+    act: { plugin: fund-formation, driver: compute-seat-tone, payload: { remaining: 3 } }
+    capture: t3
+    assert:
+      - { type: equals, source: $captures.t3.tone, value: warn }
+
+  - label: remaining=5 (경계값) → warn
+    act: { plugin: fund-formation, driver: compute-seat-tone, payload: { remaining: 5 } }
+    capture: t5
+    assert:
+      - { type: equals, source: $captures.t5.tone, value: warn }
+
+  - label: remaining=10 (여유) → success
+    act: { plugin: fund-formation, driver: compute-seat-tone, payload: { remaining: 10 } }
+    capture: t10
+    assert:
+      - { type: equals, source: $captures.t10.tone, value: success }
+      - { type: equals, source: $captures.t10.hardLimit, value: 49, label: "FORTY_NINE_HARD_LIMIT=49 상수 검증" }

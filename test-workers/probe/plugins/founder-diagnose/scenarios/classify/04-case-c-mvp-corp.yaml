@@ -1,0 +1,25 @@
+name: F1 진단 — Case C 분류 (MVP + 法人)
+description: |
+  매출 X, MVP O, 법인 O → 표준 Seed 라운드 (Case C, fitScore=85).
+requires: [diagnose-classify]
+tags: [p0, diagnose, classification]
+
+steps:
+  - label: MVP + 법인 → Case C
+    act:
+      plugin: founder-diagnose
+      driver: classify-founder
+      payload:
+        answers:
+          hasRevenue: false
+          monthlyRevenueKrw: 0
+          hasCorp: true
+          hasMvp: true
+          hasTrackRecord: false
+          domain: "AI Agent"
+          neededFundingKrw: 200000000
+    capture: res
+    assert:
+      - { type: equals, source: $captures.res.case, value: C_MVP_CORP, label: case=C_MVP_CORP }
+      - { type: equals, source: $captures.res.fitScore, value: 85, label: fitScore=85 }
+      - { type: equals, source: $captures.res.recommendedRoundType, value: Seed, label: roundType=Seed }

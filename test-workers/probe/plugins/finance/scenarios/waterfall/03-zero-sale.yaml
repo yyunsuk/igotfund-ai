@@ -1,0 +1,20 @@
+name: Waterfall — 완전 손실 (sale=0)
+description: 매각액 0이면 모든 tier 0.
+requires: [waterfall]
+tags: [p0, finance, waterfall, edge]
+
+steps:
+  - label: sale=0
+    act:
+      plugin: finance
+      driver: waterfall
+      payload:
+        saleAmount: 0
+        raised: 200000000
+        rbiCapMultiple: 1.5
+        carryRate: 0.2
+    capture: w
+    assert:
+      - { type: equals, source: $captures.w.lpPrincipal, value: 0, label: LP 원금 0 }
+      - { type: equals, source: $captures.w.totalCheck, value: 0, label: 합계 0 }
+      - { type: equals, source: $captures.w.totalGp, value: 0, label: GP 0 }

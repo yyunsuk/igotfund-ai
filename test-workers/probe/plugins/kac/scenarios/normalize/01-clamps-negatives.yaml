@@ -1,0 +1,40 @@
+name: K-AC 입력 정규화 — 음수·실수·공백 클램프
+description: |
+  priorInvestments/priorExits는 floor + Math.max(0, ...).
+  preferredDomain은 trim 후 빈 문자열이면 null.
+  durationMonths가 0 또는 음수이면 null.
+requires: [kac-normalize]
+tags: [p1, kac, normalization]
+
+steps:
+  - label: 음수·실수·공백 입력 정규화
+    act:
+      plugin: kac
+      driver: normalize-kac-input
+      payload:
+        raw:
+          phone: "  "
+          birthYear: 1990
+          annualIncomeKrw: 150000000
+          financialAssetsKrw: 600000000
+          hasIncomeProof: true
+          hasAssetProof: false
+          priorInvestments: -3
+          priorExits: 2.7
+          preferredDomain: "   "
+          typicalCheckKrw: 0
+          durationMonths: -1
+          yearlyCapacityKrw: 0
+          agreeRisk: true
+          agreeLockup: true
+          agreeGpEntrust: true
+          agreeKac: true
+    capture: norm
+    assert:
+      - { type: equals, source: $captures.norm.phone, value: null, label: phone null (공백 trim) }
+      - { type: equals, source: $captures.norm.priorInvestments, value: 0, label: 음수 → 0 }
+      - { type: equals, source: $captures.norm.priorExits, value: 2, label: 실수 → floor }
+      - { type: equals, source: $captures.norm.preferredDomain, value: null, label: 공백 → null }
+      - { type: equals, source: $captures.norm.typicalCheckKrw, value: null, label: 0 → null }
+      - { type: equals, source: $captures.norm.durationMonths, value: null, label: 음수 → null }
+      - { type: equals, source: $captures.norm.yearlyCapacityKrw, value: null, label: 0 → null }

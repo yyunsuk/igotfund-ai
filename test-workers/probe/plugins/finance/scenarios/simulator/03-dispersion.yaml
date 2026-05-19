@@ -1,0 +1,24 @@
+name: Simulator — 분산 효과 (σ 감소)
+description: |
+  분산 1건 → 0% 감소. 분산 4건 → 50% 감소 (1/√4 = 0.5). 분산 16건 → 75% 감소.
+requires: [simulator-calc]
+tags: [p0, finance, simulator, diversification]
+
+steps:
+  - label: 분산 1건 = 0%
+    act: { plugin: finance, driver: sim-dispersion-reduction, payload: { n: 1 } }
+    capture: d1
+    assert:
+      - { type: equals, source: $captures.d1.reduction, value: 0, label: 1건은 분산 효과 없음 }
+
+  - label: 분산 4건 = 50%
+    act: { plugin: finance, driver: sim-dispersion-reduction, payload: { n: 4 } }
+    capture: d4
+    assert:
+      - { type: equals, source: $captures.d4.reduction, value: 0.5, label: "1 - 1/√4 = 0.5" }
+
+  - label: 분산 16건 = 75%
+    act: { plugin: finance, driver: sim-dispersion-reduction, payload: { n: 16 } }
+    capture: d16
+    assert:
+      - { type: equals, source: $captures.d16.reduction, value: 0.75, label: "1 - 1/√16 = 0.75" }

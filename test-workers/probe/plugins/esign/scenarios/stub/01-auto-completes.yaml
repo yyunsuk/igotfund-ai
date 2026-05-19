@@ -1,0 +1,23 @@
+name: E-sign stub — request 호출 시 즉시 COMPLETED 반환
+description: |
+  Dev 환경 (ESIGN_PROVIDER=stub) 에서 esign.request()는 자동 완료.
+  providerName=stub, autoCompletes=true, status=COMPLETED, signedAt 존재.
+requires: [esign-stub]
+tags: [p0, esign, stub]
+
+steps:
+  - label: stub 서명 요청
+    act:
+      plugin: esign
+      driver: stub-request
+      payload:
+        documentId: probe-doc-123
+        signerEmail: signer@probe.local
+        signerName: "Probe Signer"
+    capture: s
+    assert:
+      - { type: equals, source: $captures.s.providerName, value: stub, label: provider=stub }
+      - { type: equals, source: $captures.s.autoCompletes, value: true, label: autoCompletes=true }
+      - { type: equals, source: $captures.s.status, value: COMPLETED, label: status=COMPLETED }
+      - { type: equals, source: $captures.s.signedAtPresent, value: true, label: signedAt 즉시 설정 }
+      - { type: equals, source: $captures.s.requestIdPrefix, value: stub, label: providerRequestId prefix=stub }

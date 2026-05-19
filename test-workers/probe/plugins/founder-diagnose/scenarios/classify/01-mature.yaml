@@ -1,0 +1,45 @@
+name: F1 진단 — Mature 분류 (매출+법인+월매출 ≥ 5M)
+description: |
+  매출 + 법인 + 월매출 5M 이상이면 Mature로 분류 (fitScore=92).
+  recommendedRoundType은 자금 규모에 따라 Pre-A 또는 Series A.
+requires: [diagnose-classify]
+tags: [p0, diagnose, classification]
+
+steps:
+  - label: Mature + 5억 자금 → Pre-A
+    act:
+      plugin: founder-diagnose
+      driver: classify-founder
+      payload:
+        answers:
+          hasRevenue: true
+          monthlyRevenueKrw: 8000000
+          hasCorp: true
+          hasMvp: true
+          hasTrackRecord: false
+          domain: "AI Agent"
+          neededFundingKrw: 500000000
+    capture: res
+    assert:
+      - { type: equals, source: $captures.res.case, value: MATURE, label: case=MATURE }
+      - { type: equals, source: $captures.res.fitScore, value: 92, label: fitScore=92 }
+      - { type: equals, source: $captures.res.recommendedRoundType, value: Pre-A, label: roundType=Pre-A }
+      - { type: gt, source: $captures.res.scenarioCount, value: 0, label: scenario 추천 }
+
+  - label: Mature + 15억 자금 → Series A
+    act:
+      plugin: founder-diagnose
+      driver: classify-founder
+      payload:
+        answers:
+          hasRevenue: true
+          monthlyRevenueKrw: 10000000
+          hasCorp: true
+          hasMvp: true
+          hasTrackRecord: true
+          domain: "B2B SaaS"
+          neededFundingKrw: 1500000000
+    capture: res2
+    assert:
+      - { type: equals, source: $captures.res2.case, value: MATURE, label: case=MATURE }
+      - { type: equals, source: $captures.res2.recommendedRoundType, value: Series A, label: roundType=Series A }

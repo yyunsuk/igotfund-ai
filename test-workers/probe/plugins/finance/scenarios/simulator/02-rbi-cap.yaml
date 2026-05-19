@@ -1,0 +1,29 @@
+name: Simulator — RBI cap 미도달 / 도달 분기
+description: |
+  Q_RATIOS 합계 ≈ 14.56% → commit 100M 8q 누계 ≈ 14.56M.
+  - cap 1.5x → cap 150M, 누계 미달 → isCap=false, capReachedQuarter=null
+  - cap 0.05x → cap 5M, 누계 5M 도달 분기 추정
+requires: [simulator-calc]
+tags: [p0, finance, simulator, rbi-cap]
+
+steps:
+  - label: cap 미도달 (1.5x cap, 누계 14M < 150M)
+    act:
+      plugin: finance
+      driver: sim-capped-distribution
+      payload: { commit: 100000000, capMult: 1.5 }
+    capture: r1
+    assert:
+      - { type: equals, source: $captures.r1.isCap, value: false, label: cap 미도달 }
+      - { type: equals, source: $captures.r1.capReachedQuarter, value: null, label: 도달 분기 null }
+
+  - label: cap 즉시 도달 (0.05x cap, 5M)
+    act:
+      plugin: finance
+      driver: sim-capped-distribution
+      payload: { commit: 100000000, capMult: 0.05 }
+    capture: r2
+    assert:
+      - { type: equals, source: $captures.r2.isCap, value: true, label: cap 도달 }
+      - { type: equals, source: $captures.r2.capped, value: 5000000, label: cap 한도 5M에서 정지 }
+      - { type: gt, source: $captures.r2.capReachedQuarter, value: 0, label: 도달 분기 ≥ 1 }

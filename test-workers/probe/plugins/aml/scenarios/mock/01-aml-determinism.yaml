@@ -1,0 +1,28 @@
+name: AML — mock driver는 같은 userId에 항상 같은 결과
+description: |
+  AML audit 재현성 — 같은 userId가 들어오면 PASS/WARN/FAIL가 절대 흔들리면 안 된다.
+  hash(userId) % 100 bucket 분기.
+requires: [aml-mock]
+tags: [p0, aml, determinism]
+
+steps:
+  - label: 첫 호출
+    act:
+      plugin: aml
+      driver: aml-verify
+      payload: { userId: "probe-user-abc-001", legalName: "홍길동" }
+    capture: a
+    assert:
+      - { type: gt, source: $captures.a.score, value: -1, label: score ≥ 0 }
+      - { type: equals, source: $captures.a.driver, value: mock, label: driver=mock }
+      - { type: equals, source: $captures.a.hasExternalRef, value: true, label: externalRef 존재 }
+
+  - label: 같은 userId 재호출 → 동일 결과
+    act:
+      plugin: aml
+      driver: aml-verify
+      payload: { userId: "probe-user-abc-001", legalName: "홍길동" }
+    capture: b
+    assert:
+      - { type: equals, source: $captures.b.result, value: $captures.a.result, label: 동일 result }
+      - { type: equals, source: $captures.b.score, value: $captures.a.score, label: 동일 score }

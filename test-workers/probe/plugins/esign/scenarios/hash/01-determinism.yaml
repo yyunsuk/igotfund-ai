@@ -1,0 +1,25 @@
+name: E-sign hash — 같은 입력은 항상 같은 hash (결정성)
+description: |
+  nextHash(prev, payload)는 SHA-256의 앞 12자. prev|payload 합쳐서 해시.
+  동일 입력 → 동일 출력 (audit 재현성 보장).
+requires: [esign-hash]
+tags: [p0, esign, hash]
+
+steps:
+  - label: 첫 호출
+    act:
+      plugin: esign
+      driver: next-hash
+      payload: { prev: "GENESIS", payload: "doc-1" }
+    capture: h1
+    assert:
+      - { type: equals, source: $captures.h1.length, value: 12, label: 길이 12자 }
+
+  - label: 같은 입력 재호출 → 동일 결과
+    act:
+      plugin: esign
+      driver: next-hash
+      payload: { prev: "GENESIS", payload: "doc-1" }
+    capture: h2
+    assert:
+      - { type: equals, source: $captures.h2.hash, value: $captures.h1.hash, label: 동일 hash }

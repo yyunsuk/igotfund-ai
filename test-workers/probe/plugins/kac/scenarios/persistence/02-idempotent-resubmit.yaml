@@ -1,0 +1,41 @@
+name: K-AC 재제출 멱등성 — 두 번 제출해도 row는 1개
+description: |
+  동일 LP가 신청서를 두 번 제출하면 upsert 덕분에 같은 row를 업데이트한다.
+  count는 1, 최근 submittedAt이 반영.
+requires: [kac-persistence]
+tags: [p1, kac, idempotency]
+
+setup:
+  - { plugin: kac, type: cleanup-probe-kac }
+  - { plugin: kac, type: lp-fixture, as: lp }
+
+steps:
+  - label: 두 번 제출
+    act:
+      plugin: kac
+      driver: submit-twice
+      payload:
+        lpEmail: probe-lp@igotfund.local
+        raw:
+          phone: ""
+          birthYear: 1990
+          annualIncomeKrw: 120000000
+          financialAssetsKrw: 0
+          hasIncomeProof: true
+          hasAssetProof: false
+          priorInvestments: 1
+          priorExits: 0
+          preferredDomain: "Vertical AI"
+          typicalCheckKrw: 30000000
+          durationMonths: 48
+          yearlyCapacityKrw: 100000000
+          agreeRisk: true
+          agreeLockup: true
+          agreeGpEntrust: true
+          agreeKac: true
+    capture: dup
+    assert:
+      - { type: equals, source: $captures.dup.applicationCount, value: 1, label: row 1개 (upsert) }
+
+teardown:
+  - { plugin: kac, type: cleanup-probe-kac }

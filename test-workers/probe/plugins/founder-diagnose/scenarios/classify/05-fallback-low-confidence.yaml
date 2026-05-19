@@ -1,0 +1,27 @@
+name: F1 진단 — Fallback (정보 부족 시 낮은 신뢰도)
+description: |
+  매출·MVP·법인·트랙 모두 X → fallback heuristic으로 B_IDEA_TRACK,
+  하지만 fitScore=45 (낮은 신뢰도). 위자드 UI는 이 경우에도 "정보 추가 필요"
+  reasoning을 표시해야 한다.
+requires: [diagnose-classify]
+tags: [p0, diagnose, classification, fallback]
+
+steps:
+  - label: 정보 부족 입력
+    act:
+      plugin: founder-diagnose
+      driver: classify-founder
+      payload:
+        answers:
+          hasRevenue: false
+          monthlyRevenueKrw: 0
+          hasCorp: false
+          hasMvp: false
+          hasTrackRecord: false
+          domain: "AI Agent"
+          neededFundingKrw: 50000000
+    capture: res
+    assert:
+      - { type: equals, source: $captures.res.case, value: B_IDEA_TRACK, label: case=B_IDEA_TRACK (fallback) }
+      - { type: equals, source: $captures.res.fitScore, value: 45, label: 낮은 신뢰도 }
+      - { type: gt, source: $captures.res.reasoningCount, value: 0, label: 사유 ≥ 1 (정보 추가 필요) }

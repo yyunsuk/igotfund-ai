@@ -1,246 +1,322 @@
 ---
 doc: PRD — 관리자(Admin) & GP 콘솔
 project: igotfund-ai-solo
-version: 0.2
-date: 2026-05-14
+version: 0.3
+date: 2026-05-15
 status: draft
 audience: 플랫폼 운영자(Admin), GP(전문개인투자자), 백오피스 스태프
 priority: 1st persona — 플랫폼의 핵심 사용자
 ---
 
-# PRD: 관리자·GP 콘솔 — v0.2
+# PRD: 관리자·GP 콘솔 — v0.3
 
-## v0.2 핵심 변화
+## v0.3 핵심 변화
 
-> 🔁 **v0.1 → v0.2**
-> - GP를 **1순위 페르소나로 격상** (v0.1은 GP·Admin 혼합 백오피스였음)
-> - 'GP의 OS' 정체성 명확화 — 펀드 결성·LP 모집·매물 sourcing·운용 풀스택
-> - **GP 7 시나리오** (ETF 매니저형/Theme/Solo/Co-GP/Anchor LP/Founder-GP/Domain Expert) 모두 지원
-> - **Blind Pool 주력** + Per-Deal SPV 옵션 + Hybrid (Core+Side)
-> - **단일 창구 GP** 시스템 강제 (LP-창업가 직접 접촉 차단)
-> - **GP deal flow 10x** — LLM DD 노트·1분 데모·자동 매칭
+> 🔁 **v0.2 → v0.3**
+> - v0.2가 정의한 GP-First 아키텍처 위에서 **Phase 1 실행을 가능하게 하는 5개 영역**을 통합.
+> - **실 K-AC 협회 API 연동** (Joey 본인 + 외부 GP 1명 실데이터)
+> - **9-step 조합 결성 위저드** (정관 자동생성 → KVIC e-제출까지)
+> - **LLM DD 노트 실 호출** (Claude Opus, 30초 SLA)
+> - **GP↔창업가 자동 매칭** (thesis embedding + 3~5명 추천)
+> - **EXIT 4채 PoC** (Acquire/Fello/Thrive/GC)
+> - **세무 외주 풀** (조합 회계 전문 외주 marketplace)
+> - **자본시장법 자동 검증** (위반 시 결성 차단)
 
 ## 1. 비전 & 미션
 
-> **"한국 GP 1명이, 자기 펀드 3개를 — 결성·LP 모집·매물 sourcing·운용·정산·EXIT까지 — 플랫폼 위에서 혼자 완주한다."**
+> **"v0.2가 가능성을 증명했다면, v0.3은 첫 펀드 2개·LP 20명·AUM 10억을 실제로 돌린다."**
 
-플랫폼의 1순위 사용자는 GP. GP가 잘 되면 LP·창업가 모두 follow. GP의 가장 큰 페인 4가지 — ① 매물 sourcing ② LP 모집·관계 ③ 컴플라이언스·법무·세무 ④ 운용·회계·분배 — 를 단일 OS로 해결.
+GP 1명의 운영 시간을 v0.2의 60시간 → **40시간**으로 추가 30% 단축. AI 자동화 + 9-step 위저드 + 외부 PoC 채널의 합산 효과.
 
 ## 2. 목표 페르소나
 
-### Primary
-- **현직·전직 VC 심사역 GP** (S1 ETF 매니저형) — 정한울형
-- **Theme Fund GP** (S2 도메인 전문) — 최서희형
-- **Solo Capitalist** (S3 전업 GP) — 이서연형
-- **Founder-GP** (S6 EXIT 창업자) — Joey 본인형
-- **Domain Expert GP** (S7 의사·박사) — 박변호사형
+### Primary (v0.2 동일)
+- **현직·전직 VC 심사역 GP** (S1) — 정한울형
+- **Theme Fund GP** (S2) — 최서희형
+- **Solo Capitalist** (S3) — 이서연형
+- **Founder-GP** (S6) — Joey 본인형 + **v0.3 첫 외부 GP 영입 우선 채널**
+- **Domain Expert GP** (S7) — 박변호사형
 
 ### Secondary
-- **Co-GP** (S4 2~3인 협력)
-- **Anchor LP가 lead인 GP** (S5)
-- **Platform Admin (Joey 본인)** — 모든 GP를 큐레이션·서포트
+- **Co-GP** (S4)
+- **Anchor LP-led GP** (S5)
+- **Platform Admin (Joey)** — v0.3은 외부 GP 1명을 직접 큐레이션
+- **세무사·회계사 외주풀** (v0.3 NEW) — 조합 회계 위임 백오피스
 
-### Anti-Personas
+### Anti-Personas (v0.2 동일)
 - 일반 LP·창업가 (별도 워크스페이스)
 - 외부 매수자 (EXIT 실사룸만 별도 grant)
+- **AI agent (LLM)** — 도구일 뿐, 의사결정은 GP
 
-## 3. Core User Journey — GP 입장 (v0.2)
+## 3. Core User Journey — GP 입장 (v0.3)
 
 ```
-[1] GP 가입·자격확인  → [2] thesis·트랙 프로필 작성
-   K-AC 인증            (LP에게 노출되는 GP 페이지)
+[1] GP 가입·K-AC 실연동    → [2] thesis·트랙 프로필 + LP 풀 import
+    K-AC 협회 API             (LP에게 노출되는 GP 페이지)
         ↓
-[3] 펀드 결성 위저드    → [4] LP 모집 (자기 풀 + 플랫폼 매칭)
-   2주 자동화           49명 한도 안에서 5~30억
+[3] 9-step 조합 결성        → [4] LP 모집 (3채널)
+    위저드 (정관→KVIC e-제출) 자기 풀 + 매칭 + 외부 + AI 추천
         ↓
-[5] KVIC 등록 자동      → [6] 매물 sourcing
-   2주                  플랫폼 매물 풀 + 자기 deal flow
+[5] KVIC 등록 자동           → [6] 매물 sourcing (자동 매칭)
+    e-제출 (실)              LLM 임베딩 3~5명 추천
         ↓
-[7] DD·Term Sheet      → [8] Per-Deal 또는 Core 투자 결정
-   LLM DD 노트          1매물 ₩2~5억 (Blind Pool 분산)
+[7] LLM DD 노트 + 1분 데모   → [8] Term Sheet 협상 (AI 보조)
         ↓
-[9] 운용·분배·IR        → [10] EXIT 협상·Waterfall 분배
-   분기 자동화          GP 주도, 매수자와 협상
+[9] 운용 + 자동 IR (AI draft) → [10] EXIT 4채 PoC + Secondary 양도
+    분기 자동                  Acquire/Fello/Thrive/GC
 ```
 
-**GP 1명의 1년 운영 부담 (v0.1 대비)**: 200시간 → **60시간** (70% 단축, 자동화 효과).
+**GP 1명의 1년 운영 부담**: v0.2 60시간 → **v0.3 40시간** (33% 추가 단축).
 
-## 4. User Stories (v0.2)
+## 4. User Stories (v0.3)
 
-### EPIC A0: GP 자격·온보딩 (v0.2 NEW — 강화)
+### EPIC A0: GP 자격·온보딩 (v0.3 — 실연동)
 
-- **A0.1** GP는 K-AC 전문개인투자자 등록 상태를 인증한다 (협회 API or 수기 업로드).
-- **A0.2** GP는 본인의 트랙 프로필 작성:
-  - 이력 (현직·전직)
-  - 도메인·thesis (자유 서술)
-  - 과거 투자 history (선택 disclose)
-  - 체크사이즈·존속기간 선호
-  - 응답 SLA 약속
-- **A0.3** GP는 자기 LP 풀을 등록 (지인·과거 LP·반복 LP) — 플랫폼이 사전 KYC 가속.
-- **A0.4** GP는 본인이 어떤 시나리오 (S1~S7)에 속하는지 자가 분류.
-- **A0.5** GP는 플랫폼 약관 + 운용 표준 + 컴플라이언스 룰을 학습·동의.
+- **A0.1 [v0.3 변경]** GP는 K-AC 전문개인투자자 등록 상태를 **실 협회 API**로 인증한다.
+  - Joey 본인이 K-AC 등록 완료 후 실 데이터 import (Phase 0)
+  - 외부 GP 1명 영입 시 동일 흐름 (Founder-GP 시나리오 우선)
+- **A0.2** GP 트랙 프로필 (v0.2 동일)
+- **A0.3 [v0.3 강화]** GP의 LP 풀 import 시 **사전 KYC 가속**.
+  - 외부 GP가 영입될 때 자기 LP 풀 (지인·과거 LP·EXIT 동료)을 일괄 임포트
+  - 자동 KYC 매칭 + NICE/KCB AML 실 호출 (v0.3 신규)
+- **A0.4** GP 시나리오 자가 분류 (v0.2 동일)
+- **A0.5 [v0.3 강화]** 법무 의견서 결과를 GP 약관에 반영 — 자본시장법·집합투자업·단일 창구 GP 해석 명문화.
 
-### EPIC A1: 컴플라이언스 대시보드 (v0.1 동일, 1순위 유지)
+### EPIC A1: 컴플라이언스 대시보드 (v0.2 동일)
 
-- v0.1 EPIC A5 그대로 1순위 화면.
+### EPIC A2: 매물 큐레이션 (v0.3 — AI 매칭 강화)
 
-### EPIC A2: 매물 큐레이션 (v0.2 — GP 풀 중심)
+- **A2.1 [v0.3 변경]** GP는 자기 도메인 매물 큐를 본다. **GP↔창업가 자동 매칭 점수** 표시.
+  - thesis Markdown + 도메인 + 체크사이즈 + 이력 임베딩 (Claude Opus)
+  - 3~5명 자동 추천 + relevance score 0~100
+- **A2.2** 매물별 자동 진단 (v0.2 동일)
+- **A2.3 [v0.3 변경]** **LLM DD 노트 실 호출** (Claude Opus).
+  - 매물 페이지 expand 시 30초 SLA로 강점·약점·질문 자동 생성
+  - GP가 GPT-4o backup 선택 가능
+  - LLM 호출 history 별도 audit log (input·output·model·token)
+- **A2.4** 매물 status (v0.2 동일)
+- **A2.5** 매물 owner와 협상룸 (v0.2 동일)
+- **A2.6 [v0.3 NEW]** GP가 매물 pass 시 이유 댓글 → LLM이 collated → **GP thesis Markdown 자동 업데이트 제안**.
 
-- **A2.1** GP는 자기 도메인 매물 큐를 본다 (플랫폼 자동 매칭 + 외부 deal sourcing).
-- **A2.2** GP는 매물별 자동 진단 (Case·점수·컴플라이언스) 본다.
-- **A2.3** GP는 매물에 **1분 데모 + LLM DD 노트** 즉시 접근.
-- **A2.4** GP는 매물 status (screening / DD / negotiating / committed / passed)를 관리.
-- **A2.5** GP는 매물 owner(창업가)와 협상룸에서 소통.
-- **A2.6** Admin은 매물 큐레이션 quality·GP 응답 SLA를 모니터링.
+### EPIC A3: 조합 결성 9-step 위저드 (v0.3 — 전면 강화)
 
-### EPIC A3: 펀드 결성 자동화 (v0.2 — 핵심 강화)
+v0.2의 펀드 결성 위저드를 **결성→정관→LP 모집→e-서명→출자→KVIC e-제출→등기**까지 단일 9-step로 통합. 2024.1 온라인 결성 합법화의 완전 활용.
 
-- **A3.1** GP는 새 펀드 결성 위저드 시작 (도메인·thesis·사이즈·thesis 노트).
-- **A3.2** 시스템은 정관·약정·보수약정·투자방침·결성신고서 자동 생성.
-- **A3.3** GP는 LP 모집 (3가지 채널):
-  - 자기 LP 풀 직접 청약권유
-  - 플랫폼 매칭 LP 후보
-  - 외부 LP 초대 (검증된 OAuth 가입 후 KYC)
-- **A3.4** 시스템은 **49인·6개월 합산 카운터** 실시간 강제.
-- **A3.5** GP는 결성 완료 즉시 KVIC 신청 서류 자동 다운로드 / e-제출.
-- **A3.6** GP는 결성 진척 dashboard로 매주 상태 확인.
+- **A3.1** Step 1: 펀드 기본 정보 (도메인·thesis·사이즈·기간·보수·캐리)
+- **A3.2** Step 2: 펀드 타입 선택 (Blind Pool / Per-Deal / Hybrid)
+- **A3.3 [v0.3 NEW]** Step 3: **정관·약정서·보수약정서·투자방침서 자동 생성** (LLM + 템플릿 hybrid). GP가 검토·수정 가능.
+- **A3.4** Step 4: LP 모집 (3채널)
+- **A3.5** Step 5: 49인·6개월 카운터 + LLM 청약권유 검수
+- **A3.6 [v0.3 NEW]** Step 6: **e-서명 일괄** (모두싸인 webhook prod 모드 — 현재 stub → 실 연동)
+- **A3.7** Step 7: 출자 일괄 (오픈뱅킹 + Toss + 수기 확인)
+- **A3.8 [v0.3 NEW]** Step 8: **KVIC 정식 e-제출** (e-나라도움 OAuth + API)
+- **A3.9** Step 9: 결성 완료 → 매물 sourcing 자동 시작 + LP에게 출자확인서 자동 발급
 
-### EPIC A4: LP 관계 관리 (v0.2 — NEW 강화)
+### EPIC A4: LP 관계 관리 (v0.3 — AI 분석)
 
-- **A4.1** GP는 자기 LP 풀 CRM (이름·체크사이즈·관심 도메인·과거 출자·NPS).
-- **A4.2** GP는 LP에게 청약권유 발송 (승인된 템플릿만, LLM 자동검수).
-- **A4.3** GP는 LP별 응답 history·NPS·후속 약정 likelihood.
-- **A4.4** GP는 LP 분기 IR 자동 송부 + 인앱 노출 + 카톡 알림.
-- **A4.5** GP는 LP의 Try Before Invest 피드백 받음 (deal quality signal).
+- **A4.1~A4.4** v0.2 동일
+- **A4.5 [v0.3 변경]** LP의 Try Before Invest 피드백 (실 LLM 분석으로 deal quality signal 강화)
+- **A4.6 [v0.3 NEW]** **LP 행동 분석** — 다음 펀드 약정 likelihood 예측 (과거 약정·NPS·열람 패턴 ML)
 
-### EPIC A5: KVIC 등록 관리 (v0.1 동일)
+### EPIC A5: KVIC 등록 (v0.3 — 정식 e-제출)
 
-### EPIC A6: 컴플라이언스 모니터링 (v0.1 동일, Admin 1순위 유지)
+- **A5.1 [v0.3 변경]** **e-나라도움 OAuth + KVIC API** 정식 연동 (v0.2 mock → 실)
+- **A5.2** 신고서 자동 작성 (v0.2 동일)
+- **A5.3 [v0.3 NEW]** e-제출 실패 시 manual fallback + 담당자 매칭 (KVIC 담당자 매핑)
 
-### EPIC A7: 법무 자동화 (v0.1 동일)
+### EPIC A6: 컴플라이언스 모니터링 (v0.2 동일)
 
-### EPIC A8: 회계 — 조합·플랫폼 양쪽 (v0.1 동일)
+### EPIC A7: 법무 자동화 (v0.3 — 의견서 반영)
 
-### EPIC A9: 정산·세무 자료 발급 (v0.1 동일)
+- v0.2 EPIC A7 그대로 유지 + **법무 의견서 결과 약관 라이브러리에 통합**.
+- 자본시장법·집합투자업·단일 창구 GP 해석 → 위반 자동 차단 (FR-A-24)
 
-### EPIC A10: 감사 로그 (v0.1 동일)
+### EPIC A8: 회계 (v0.3 — 외주 풀)
 
-### EPIC A11: EXIT 협상 지원 (v0.1 동일, GP 주도 강화)
+- **A8.1~A8.4** v0.2 동일
+- **A8.5 [v0.3 NEW]** **세무사·회계사 외주 marketplace**
+  - 조합 회계 전문 외주 3~5인 풀
+  - Admin이 GP·펀드별로 외주 위임 (분기 결산·세무 자료)
+  - 외주 담당자 NDA 자동 + 데이터 접근 격리 + 7년 audit
 
-- **A11.1~11.4** v0.1 동일
-- **A11.5 [v0.2 NEW]** GP가 매수자와 직접 협상. 창업가는 GP 통해서만 매수자와 소통.
+### EPIC A9: 정산·세무 자료 (v0.3 — 자동 신고)
 
-### EPIC A12: 플랫폼 분석 & KPI (v0.1 동일)
+- v0.2 그대로 유지 + **조특법 16조 자동 신고** (5월 종합소득세 신고 시기)
 
-### EPIC A13: 사용자·권한 (v0.1 동일)
+### EPIC A10: 감사 로그 (v0.3 — LLM 호출 추가)
 
-### EPIC A14: 시스템 모니터링 (v0.1 동일)
+- v0.2 EPIC A10 + **LLM 호출 history 별도 로그** (input·output·model 버전·token usage)
+- 7년 보관 + hash chain (v0.2 동일)
 
-### EPIC A15: GP 캐리·정산 (v0.2 NEW — GP에 특화)
+### EPIC A11: EXIT 협상 + 4채 PoC (v0.3 — 외부 통합)
 
-- **A15.1** GP는 보수 (관리보수) 수령 캘린더·금액.
-- **A15.2** GP는 캐리 적립 시뮬레이션 (각 펀드 EXIT 시점 예상).
-- **A15.3** GP는 본인 사업소득 세무 자료 자동 생성.
-- **A15.4** GP는 송금 history·세금계산서·환급.
+- **A11.1~A11.5** v0.2 동일
+- **A11.6 [v0.3 NEW]** **EXIT 4채 PoC**:
+  - **Acquire.com** (SaaS micro-EXIT, $5만~$5M) — API 연동 또는 manual matching
+  - **Fello** (한국 acqui-hire) — manual + 담당자 매핑
+  - **Thrive Capital** (M&A 한국) — partner 1명 manual
+  - **GC (Going Concern)** — partner 1명 manual
+- **A11.7 [v0.3 NEW]** EXIT 채널별 success rate·평균 매각가·진행 stage 분석 (6개월 후 우선순위 재조정)
 
-## 5. Functional Requirements (v0.2)
+### EPIC A12: 플랫폼 KPI (v0.3 — AI 비용 추가)
 
-| ID | Requirement | v0.1 변경 |
+- v0.2 + **LLM token usage dashboard** (모델별·기능별·GP별)
+- v0.2 + **외부 채널 PoC 성과 트래커** (EXIT 4채·세무 풀)
+
+### EPIC A13: 사용자·권한 (v0.2 동일)
+
+### EPIC A14: 시스템 모니터링 (v0.2 동일)
+
+### EPIC A15: GP 캐리·정산 (v0.2 동일, v0.3 강화)
+
+- **A15.5 [v0.3 NEW]** 캐리 적립 시뮬레이션에 **자동 IR 작성 보조 결과 반영** (창업가 raw data → LLM draft → GP 검토 → LP 발송)
+
+### EPIC A16: Secondary 거래 운영 (v0.3 — NEW)
+
+- **A16.1** Admin은 펀드별 secondary 양도 신청 list 모니터링.
+- **A16.2** 가격 결정 메커니즘 검수 (지분 평가 시뮬레이터 + GP 동의 필수)
+- **A16.3** 양도 동의·KVIC 신고·세무 자료 자동 생성
+- **A16.4** 양수자 사전 검증 (자기 펀드 LP 풀 우선, 외부는 K-AC LP 풀 제한)
+- **A16.5** 거래 수수료 (양도자·양수자 각 0.5%) 자동 청구
+- **A16.6** Secondary 거래 history 별도 audit log (7년)
+
+### EPIC A17: 외부 채널 PoC 관리 (v0.3 — NEW)
+
+- **A17.1** EXIT 4채·세무 외주·KVIC 정식 연동·모두싸인 prod·NICE/KCB AML 모두 PoC dashboard로 통합.
+- **A17.2** 각 채널별 status (PoC 진행 / 정식 통합 / 폐기)
+- **A17.3** 채널별 사용량·success rate·error rate
+- **A17.4** 6개월 후 우선순위 재조정 (사용 빈도 기반)
+
+### EPIC A18: LLM DD 노트 + 자동 IR 보조 (v0.3 — NEW)
+
+- **A18.1** 매물 expand 시 Claude Opus 30초 SLA 호출 (강점·약점·질문 3축)
+- **A18.2** 창업가 분기 raw data → LLM이 GP-facing draft IR 작성
+- **A18.3** GP 30초 검토 후 LP 발송 (auto-send X)
+- **A18.4** GP가 매물 pass 이유 댓글 → LLM thesis 자동 정제 제안
+- **A18.5** LLM API 장애 시 cache fallback + manual override
+- **A18.6** prompt injection 방어 + LLM 호출 audit
+
+## 5. Functional Requirements (v0.3)
+
+| ID | Requirement | v0.2 변경 |
 |---|---|---|
-| FR-A-00 | **GP 자격·트랙 프로필** | NEW |
-| FR-A-01 | 매물 인박스 + 자동 진단 | 변경 (GP 풀 중심) |
-| FR-A-02 | GP 콘솔 (자기 펀드·LP·캐리) | 강화 |
-| FR-A-03 | 펀드 결성 자동화 (Blind Pool 주력) | 변경 |
-| FR-A-04 | 49인·6개월 합산 카운터 | (동일) |
-| FR-A-05 | KVIC 등록 자동화 | (동일) |
-| FR-A-06 | 컴플라이언스 대시보드 | (동일) |
-| FR-A-07 | 유사수신 LLM 스캔 | (동일) |
-| FR-A-08 | 약관 라이브러리 | (동일) |
-| FR-A-09 | 조합 회계 자동화 | (동일) |
-| FR-A-10 | 출자확인서·세무자료 자동발급 | (동일) |
-| FR-A-11 | EXIT 협상·waterfall | (동일) |
-| FR-A-12 | 플랫폼 KPI 대시보드 | (동일) |
-| FR-A-13 | RBAC | (동일) |
-| FR-A-14 | 시스템 모니터링 | (동일) |
-| FR-A-15 | 감사 로그 | (동일) |
-| FR-A-16 | 데이터 export | (동일) |
-| FR-A-17 | **LP CRM (GP 풀 관리)** | NEW |
-| FR-A-18 | **GP 캐리·보수 정산** | NEW |
-| FR-A-19 | **LLM DD 노트 자동 생성** | NEW |
-| FR-A-20 | **GP 트랙·평점 시스템** | NEW |
-| FR-A-21 | **Pre-qualified LP 풀** (다른 GP가 검증한 LP) | NEW |
-| FR-A-22 | **GP 시나리오 워크플로우** (S1~S7) | NEW |
+| FR-A-00 | GP 자격·트랙 프로필 (실 K-AC 연동) | **변경** (mock→real) |
+| FR-A-01 | 매물 인박스 + 자동 진단 + AI 매칭 | **강화** (LLM embedding) |
+| FR-A-02 | GP 콘솔 (펀드·LP·캐리·외주) | 강화 |
+| FR-A-03 | **9-step 조합 결성 위저드** | **변경** (full integration) |
+| FR-A-04 | 49인·6개월 카운터 | 동일 |
+| FR-A-05 | **KVIC 정식 e-제출** | **변경** (mock→real) |
+| FR-A-06 | 컴플라이언스 대시보드 | 동일 |
+| FR-A-07 | 유사수신 LLM 스캔 | 동일 |
+| FR-A-08 | 약관 라이브러리 (법무 의견서 통합) | 강화 |
+| FR-A-09 | **조합 회계 자동화 + 세무 외주 풀** | 강화 |
+| FR-A-10 | 출자확인서·세무자료 자동발급 | 동일 |
+| FR-A-11 | **EXIT 협상 + 4채 PoC** | **변경** |
+| FR-A-12 | 플랫폼 KPI + LLM token dashboard | 강화 |
+| FR-A-13 | RBAC | 동일 |
+| FR-A-14 | 시스템 모니터링 + LLM 상태 | 강화 |
+| FR-A-15 | 감사 로그 + **LLM 호출 history** | 강화 |
+| FR-A-16 | 데이터 export | 동일 |
+| FR-A-17 | LP CRM | 동일 |
+| FR-A-18 | GP 캐리·보수 정산 | 동일 |
+| FR-A-19 | **LLM DD 노트 실 호출** | **변경** (placeholder→Claude Opus) |
+| FR-A-20 | GP 트랙·평점 시스템 | 동일 |
+| FR-A-21 | Pre-qualified LP 풀 (다른 GP 검증) | 동일 |
+| FR-A-22 | GP 시나리오 워크플로우 (S1~S7) | 동일 |
+| **FR-A-23** | **Secondary 거래 운영** | **NEW** |
+| **FR-A-24** | **자본시장법 자동 검증** (위반 차단) | **NEW** |
+| **FR-A-25** | **외부 채널 PoC dashboard** | **NEW** |
+| **FR-A-26** | **GP↔창업가 자동 매칭 (LLM embedding)** | **NEW** |
+| **FR-A-27** | **자동 IR 작성 보조 (LLM draft)** | **NEW** |
+| **FR-A-28** | **LP 행동 분석** (약정 likelihood) | **NEW** |
+| **FR-A-29** | **세무 외주 marketplace** | **NEW** |
+| **FR-A-30** | **NICE/KCB AML 실 호출** | **NEW** |
+| **FR-A-31** | **조특법 16조 자동 신고** (5월) | **NEW** |
 
-## 6. Non-Functional Requirements (v0.1 + 보강)
+## 6. Non-Functional Requirements (v0.3)
 
-- **컴플라이언스 First** (v0.1 동일)
-- **감사 가능성** (v0.1 동일)
-- **보안** (v0.1 동일)
-- **성능** (v0.1 동일)
-- **재해복구** (v0.1 동일)
-- **GP 시간 효율**: GP 1명이 펀드 3개 운영 가능 (시간당 처리량 v0.1 대비 3x)
+- v0.2 NFR 모두 계승
+- **LLM SLA**: DD 노트 30초 / 자동 IR draft 60초 / 매칭 추천 5초
+- **LLM 비용 가드레일**: GP당 월 token 한도 + 초과 시 경고
+- **AI 호출 audit**: input·output·model·token·latency 7년 보관
+- **vector 검색**: pgvector for thesis embedding (Postgres 16)
+- **외부 API 장애 fallback**: 모든 PoC 채널은 manual override 경로 보장
 
-## 7. Success Metrics (v0.2)
+## 7. Success Metrics (v0.3)
 
-| KPI | v0.1 Y1 | v0.2 Y1 |
+| KPI | v0.2 Y1 | **v0.3 Y1 (6개월 가동)** |
 |---|---|---|
-| 활성 GP | 1명 (Joey) | **3명** (Joey + 2 외부) |
-| 신규 매물 인박스 | 50건 | **100건** (GP 풀이 sourcing) |
-| 매물 승인율 | 20% | 25% |
-| 평균 펀드 결성 시간 | 4주 | **2주** (자동화 강화) |
-| GP당 평균 펀드 수 | (측정 안 함) | **1.5개** |
-| GP당 평균 AUM | (측정 안 함) | **5억** |
-| GP NPS | ≥50 | ≥60 |
-| 컴플라이언스 위반 | 0건 | 0건 |
-| 출자확인서 자동발급 SLA | 24h | **1h** |
-| 5월 환급 자료 자동 발급률 | 100% | 100% |
-| LP NPS (GP 평균) | (측정 안 함) | ≥55 |
+| 활성 GP | 3명 | **2명 (Joey + 외부 1)** |
+| 결성 펀드 | 1.5개/GP | **2개 (Blind Pool 1 + Per-Deal 1)** |
+| 첫 펀드 AUM | 5억 | **10억** |
+| 매물 등재 | 100건 | **30건** (실 데이터) |
+| 평균 펀드 결성 시간 | 2주 | **2주 유지** (9-step 위저드 검증) |
+| 9-step 위저드 완주율 | (없음) | **≥80%** (Step 1 진입 → Step 9 완료) |
+| LLM DD 노트 사용률 | (없음) | **GP가 매물 expand 시 80% 호출** |
+| 자동 IR draft 채택률 | (없음) | **GP draft → LP 발송 ≥60%** (수정 후 발송 포함) |
+| Secondary 거래 | (없음) | **1~3건** (PoC) |
+| EXIT 4채 PoC | (없음) | **1~2채 1건 이상 매칭** |
+| GP NPS | ≥60 | **≥65** |
+| LP NPS (GP 평균) | ≥55 | **≥60** |
+| 컴플라이언스 위반 | 0건 | **0건** (FR-A-24 자동 차단) |
 
-## 8. Persuasion Through Usage — GP 신뢰 모먼트 (v0.2)
+## 8. Persuasion Through Usage — GP 신뢰 모먼트 (v0.3 추가)
 
 | 시점 | 트리거 | 가치 reveal |
 |---|---|---|
-| GP 가입 직후 | 자동 LP 풀 매칭 5~10명 (다른 GP 검증) | "내 펀드의 첫 LP 풀이 즉시 생긴다" |
-| 첫 펀드 결성 시작 | 위저드가 2주 안에 끝낼 수 있다고 안내 | "GP는 사실 운영하면 된다" |
-| 매물 인박스 첫 진입 | LLM DD 노트 + 1분 데모 즉시 사용 | "DD 부담 -90%" |
-| LP 청약권유 발송 직전 | LLM 스캔 → 유사수신 표현 강조 | "사고 안 난다" |
-| 49인 도달 시 | 자동 청약 거절 + 알림 | "컴플라이언스 자동" |
-| KVIC 등록 완료 | LP에 출자확인서 자동발급 알림 | "원클릭 결성" |
-| 분기 결산 | 자동 회계·세무·IR 자료 묶음 | "1시간 만에 결산" |
-| 캐리 적립 시뮬 | 다음 EXIT 시 예상 캐리 표시 | "GP 직업이 매력적" |
+| GP 가입 직후 | K-AC 협회 API 실 동기화 (3초) | "내 자격이 진짜 연동된다" |
+| 첫 9-step 위저드 시작 | KVIC e-제출까지 single flow 예측 시간 | "2주 안에 끝난다" |
+| 매물 expand 첫 회 | LLM DD 노트 30초 생성 | "DD 부담 진짜 -90%" |
+| 매물 pass 이유 작성 | thesis 자동 정제 제안 | "내 thesis가 자동 업데이트된다" |
+| 분기 IR 시즌 | 자동 draft 생성 → GP 검토 | "30분 → 5분" |
+| Secondary 양도 신청 받음 | 가격 시뮬레이터 + 양수자 풀 | "LP retention 무기" |
+| EXIT 협상 시작 | 4채 PoC 동시 매칭 | "출구 옵션이 진짜 다양하다" |
+| 분기 결산 | 세무 외주 위임 1-click | "운영 시간 추가 단축" |
 
-## 9. Risks & Mitigations (v0.2)
+## 9. Risks & Mitigations (v0.3)
 
 | 리스크 | 완화 |
 |---|---|
-| **컴플라이언스 룰 미적용** | TDD + 시뮬레이션 환경 + 분기 1회 law audit |
-| **유사수신 LLM 누락** | 키워드 룰 백업 + 변호사 분기 검수 |
-| **회계 오류** | 분기 외부 회계사 review + 자동 reconciliation |
-| **GP 권한 남용** | 역할 분리 + 4-eyes 송금 |
-| **개인정보 유출** | 격리 + 접근 로그 + 분기 침투 테스트 |
-| **시스템 장애** | 다중 AZ + 자동 failover + on-call |
-| **세제 개정** | 정책 모니터링 + 약관·자료 자동 갱신 |
-| **GP 자격 미보유** | K-AC 등록 가속 가이드·교육 매칭 (v0.2) |
-| **GP가 deal 못 가져옴** | 자동 retire (3개월 무활동) + LP 알림 (v0.2) |
-| **LP가 GP·창업가 직접 연락** | UI 차단 + 약관 + 감사 로그 (v0.2) |
+| **K-AC 협회 API 미공개** | manual upload + Joey가 직접 수기 입력 fallback |
+| **외부 GP 영입 실패** | Joey 단독 Phase 1 진입 가능 (펀드 1개) |
+| **법무 의견서 결과 부정** | 법무팀 대안 (보수적 약관) + 자문위 |
+| **LLM hallucination DD 노트** | GP 검토 강제 (auto-send 차단) + audit log |
+| **LLM API 장애** | cache fallback + manual override + GPT-4o backup |
+| **LLM 비용 폭증** | GP당 월 token 한도 + 경고 + 비용 dashboard |
+| **prompt injection** | 입력 sanitize + 화이트리스트 prompt + audit |
+| **Secondary 가격 분쟁** | GP 동의 필수 + 외부 평가 의뢰 옵션 |
+| **EXIT 4채 PoC 무성과** | 6개월 후 재조정. 1~2채만 정식 통합 |
+| **KVIC e-제출 API 변경** | manual fallback + e-나라도움 담당자 매핑 |
+| **세무 외주 부정확** | 4-eyes review + 외주 NDA + 7년 audit |
+| (v0.2 모든 리스크 계승) | |
 
-## 10. Out of Scope (v0.1 동일)
+## 10. Out of Scope (v0.3)
+
+- 글로벌 LP·외화·다국어
+- 창업기획자 라이선스 신청
+- 정식 벤처투자조합 (v0.4)
+- LP voting governance
+- 자체 secondary 마켓 (외부 매수자 포함) — v0.3은 K-AC LP 풀 내 거래만
+- AI agent의 자동 의사결정 (DD·약정·EXIT은 모두 GP 결정)
 
 ## 11. Dependencies
 
-- 창업가 PRD ([../founder/prd.md](../founder/prd.md)) — 매물·1분 데모·분기 raw data
-- 투자자 PRD ([../investor/prd.md](../investor/prd.md)) — LP·펀드 약정·Try Before Invest
-- 법무 의견서 (Phase 0)
-- 외부 API: NICE·KCB·DART·국세청·KIBO·KVIC·모두싸인·오픈뱅킹·Stripe·Toss·K-AC
+- 창업가 PRD ([../founder/prd.md](../founder/prd.md)) — 자동 IR raw data·자동 매칭 input
+- 투자자 PRD ([../investor/prd.md](../investor/prd.md)) — Secondary 양도자·K-AC 실 인증
+- 외부 API: **K-AC 협회 / e-나라도움(KVIC) / 모두싸인(prod) / NICE / KCB / Acquire.com / Fello / Thrive / GC / Claude Anthropic / OpenAI**
+- **법무 의견서** (Phase 0 완료 필수)
+- **Joey K-AC 등록 완료** (Phase 0 완료 필수)
+- **세무사·회계사 외주 풀 모집** (3~5인)
+- **pgvector 확장 활성화** (PostgreSQL 16)
 
-## 12. References (v0.2)
+## 12. References (v0.3 추가)
 
-- [Carta Fund Admin](https://carta.com/funds/) — 펀드 운영 reference (v0.2 1순위)
-- [AngelList Manage](https://www.angellist.com/manage) — GP 콘솔 표준
-- [Allocations](https://allocations.com/) — SPV·Blind Pool 결성 자동화 글로벌
-- [엔젤리그](https://angelleague.io/) — 한국 조합 결성 reference
-- [K-AC 전문개인투자자 가이드](https://www.kban.or.kr/) — GP 자격 reference
-- 자본시장법 + 시행령
-- 벤처투자촉진법 (2024.1 개정)
-- 조세특례제한법 16조·17조
-- SOC2 Type II 컨트롤 매트릭스
+- v0.2 references 모두 계승
+- [Claude Opus API docs](https://docs.anthropic.com) — LLM DD 노트·IR draft·매칭
+- [Acquire.com API](https://acquire.com/) — micro-EXIT 채널
+- [Fello](https://fello.com/) — 한국 acqui-hire
+- [e-나라도움](https://www.gosims.go.kr) — KVIC e-제출
+- [모두싸인 API](https://modusign.co.kr/developers) — 전자서명 prod
+- [pgvector](https://github.com/pgvector/pgvector) — vector embedding
+- 자본시장법 시행령 2026년 4월 개정 (v0.3에서 반영)
+- 조세특례제한법 16조 자동 신고 가이드 (국세청 2026 개정)

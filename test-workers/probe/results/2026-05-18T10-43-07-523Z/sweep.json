@@ -1,0 +1,1590 @@
+{
+  "summary": {
+    "results": [
+      {
+        "scenario": {
+          "name": "49인 잔여석 → tone 매핑 임계 동작",
+          "description": "seatTone(remaining): remaining<=0 → danger, <=5 → warn, else success.\nWizardView 사이드바·Step6Recruit Pill·향후 compliance dashboard에서 공유.\n",
+          "requires": [
+            "49-counter"
+          ],
+          "tags": [
+            "p0",
+            "forty-nine",
+            "ui-contract"
+          ],
+          "steps": [
+            {
+              "label": "remaining=0 (한도 도달) → danger",
+              "act": {
+                "plugin": "fund-formation",
+                "driver": "compute-seat-tone",
+                "payload": {
+                  "remaining": 0
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.t0.tone",
+                  "value": "danger"
+                }
+              ],
+              "capture": "t0"
+            },
+            {
+              "label": "remaining=3 (임박) → warn",
+              "act": {
+                "plugin": "fund-formation",
+                "driver": "compute-seat-tone",
+                "payload": {
+                  "remaining": 3
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.t3.tone",
+                  "value": "warn"
+                }
+              ],
+              "capture": "t3"
+            },
+            {
+              "label": "remaining=5 (경계값) → warn",
+              "act": {
+                "plugin": "fund-formation",
+                "driver": "compute-seat-tone",
+                "payload": {
+                  "remaining": 5
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.t5.tone",
+                  "value": "warn"
+                }
+              ],
+              "capture": "t5"
+            },
+            {
+              "label": "remaining=10 (여유) → success",
+              "act": {
+                "plugin": "fund-formation",
+                "driver": "compute-seat-tone",
+                "payload": {
+                  "remaining": 10
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.t10.tone",
+                  "value": "success"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.t10.hardLimit",
+                  "value": 49,
+                  "label": "FORTY_NINE_HARD_LIMIT=49 상수 검증"
+                }
+              ],
+              "capture": "t10"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "remaining=0 (한도 도달) → danger",
+            "capture": "t0",
+            "output": {
+              "remaining": 0,
+              "tone": "danger",
+              "hardLimit": 49
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "equals(danger)",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "danger",
+                "actual": "danger"
+              }
+            ],
+            "passed": true,
+            "durationMs": 0,
+            "skipped": false
+          },
+          {
+            "label": "remaining=3 (임박) → warn",
+            "capture": "t3",
+            "output": {
+              "remaining": 3,
+              "tone": "warn",
+              "hardLimit": 49
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "equals(warn)",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "warn",
+                "actual": "warn"
+              }
+            ],
+            "passed": true,
+            "durationMs": 0,
+            "skipped": false
+          },
+          {
+            "label": "remaining=5 (경계값) → warn",
+            "capture": "t5",
+            "output": {
+              "remaining": 5,
+              "tone": "warn",
+              "hardLimit": 49
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "equals(warn)",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "warn",
+                "actual": "warn"
+              }
+            ],
+            "passed": true,
+            "durationMs": 2,
+            "skipped": false
+          },
+          {
+            "label": "remaining=10 (여유) → success",
+            "capture": "t10",
+            "output": {
+              "remaining": 10,
+              "tone": "success",
+              "hardLimit": 49
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "equals(success)",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "success",
+                "actual": "success"
+              },
+              {
+                "type": "equals",
+                "label": "FORTY_NINE_HARD_LIMIT=49 상수 검증",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 49,
+                "actual": 49
+              }
+            ],
+            "passed": true,
+            "durationMs": 0,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 5,
+        "passedAssertions": 5,
+        "failedAssertions": 0,
+        "durationMs": 8,
+        "startedAt": "2026-05-18T10:43:07.525Z",
+        "completedAt": "2026-05-18T10:43:07.533Z",
+        "captures": {
+          "t0": {
+            "remaining": 0,
+            "tone": "danger",
+            "hardLimit": 49
+          },
+          "t3": {
+            "remaining": 3,
+            "tone": "warn",
+            "hardLimit": 49
+          },
+          "t5": {
+            "remaining": 5,
+            "tone": "warn",
+            "hardLimit": 49
+          },
+          "t10": {
+            "remaining": 10,
+            "tone": "success",
+            "hardLimit": 49
+          }
+        }
+      },
+      {
+        "scenario": {
+          "name": "결성 영속화 — Fund + 5 LegalDocument + 5 LegalAuditLog 체인 + KvicSubmission",
+          "description": "PRD v0.3 Step 9가 정의한 결성 산출물이 DB에 모두 떨어지는지 통합 검증.\n\n1. probe GP를 ensure (idempotent)\n2. seed-fund-with-docs 드라이버로 Fund + 5 LegalDocument + 5 LegalAuditLog (hash chain) + KvicSubmission 생성\n3. inspector로 docs 5개, audit 5개, prevHash 체인이 끊김 없이 연결, KVIC 1건/UNSUBMITTED 확인\n4. teardown으로 probe-marked rows 전수 정리\n",
+          "requires": [
+            "fund-formation",
+            "legal-audit-chain",
+            "kvic-package"
+          ],
+          "tags": [
+            "p0",
+            "persistence",
+            "integration",
+            "e2e"
+          ],
+          "setup": [
+            {
+              "plugin": "fund-formation",
+              "type": "cleanup-probe-funds"
+            },
+            {
+              "plugin": "fund-formation",
+              "type": "gp-fixture",
+              "as": "gp"
+            }
+          ],
+          "steps": [
+            {
+              "label": "Fund + LegalDocument*5 + AuditLog*5 + KvicSubmission 영속화",
+              "act": {
+                "plugin": "fund-formation",
+                "driver": "seed-fund-with-docs",
+                "payload": {
+                  "gpEmail": "probe-gp@igotfund.local"
+                }
+              },
+              "assert": [
+                {
+                  "type": "gt",
+                  "source": "$captures.fund.fundId.length",
+                  "value": 0,
+                  "label": "fundId 존재"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.fund.docIds.length",
+                  "value": 5,
+                  "label": "5 LegalDocument 생성"
+                }
+              ],
+              "capture": "fund"
+            },
+            {
+              "label": "LegalDocument 5종 카운트",
+              "inspect": {
+                "plugin": "fund-formation",
+                "inspector": "count-legal-docs-for-fund",
+                "payload": {
+                  "fundName": "$captures.fund.fundName"
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.docs.count",
+                  "value": 5,
+                  "label": "docs=5"
+                }
+              ],
+              "capture": "docs"
+            },
+            {
+              "label": "LegalAuditLog 체인 검증",
+              "inspect": {
+                "plugin": "fund-formation",
+                "inspector": "verify-audit-chain",
+                "payload": {
+                  "fundName": "$captures.fund.fundName"
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.chain.logsCount",
+                  "value": 5,
+                  "label": "audit logs=5"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.chain.validHashes",
+                  "value": true,
+                  "label": "모든 log.hash가 doc.hash와 일치"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.chain.prevLinks",
+                  "value": true,
+                  "label": "prevHash 체인이 끊김 없이 이어짐"
+                }
+              ],
+              "capture": "chain"
+            },
+            {
+              "label": "KvicSubmission 패키지 확인",
+              "inspect": {
+                "plugin": "fund-formation",
+                "inspector": "count-kvic-for-fund",
+                "payload": {
+                  "fundName": "$captures.fund.fundName"
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.kvic.exists",
+                  "value": true,
+                  "label": "KvicSubmission 존재"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.kvic.status",
+                  "value": "UNSUBMITTED",
+                  "label": "초기 status=UNSUBMITTED"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.kvic.schemaVersion",
+                  "value": "v0.3-probe",
+                  "label": "packageJson schemaVersion 보존"
+                }
+              ],
+              "capture": "kvic"
+            }
+          ],
+          "teardown": [
+            {
+              "plugin": "fund-formation",
+              "type": "cleanup-probe-funds"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "Fund + LegalDocument*5 + AuditLog*5 + KvicSubmission 영속화",
+            "capture": "fund",
+            "output": {
+              "fundId": "cmpb2sjov0001hcmhr9xtztko",
+              "slug": "probe-fund-formation-fund-mpb2sjou",
+              "fundName": "probe-fund-formation-fund-mpb2sjou",
+              "docIds": [
+                "cmpb2sjoz0002hcmhfamyq5n2",
+                "cmpb2sjp40005hcmhcr8knvk7",
+                "cmpb2sjp50008hcmhoe8f2ink",
+                "cmpb2sjp6000bhcmhrtq4hclj",
+                "cmpb2sjp7000ehcmh8vsdc458"
+              ]
+            },
+            "assertions": [
+              {
+                "type": "gt",
+                "label": "fundId 존재",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "> 0",
+                "actual": 25
+              },
+              {
+                "type": "equals",
+                "label": "5 LegalDocument 생성",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 5,
+                "actual": 5
+              }
+            ],
+            "passed": true,
+            "durationMs": 19,
+            "skipped": false
+          },
+          {
+            "label": "LegalDocument 5종 카운트",
+            "capture": "docs",
+            "output": {
+              "count": 5,
+              "fundName": "probe-fund-formation-fund-mpb2sjou"
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "docs=5",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 5,
+                "actual": 5
+              }
+            ],
+            "passed": true,
+            "durationMs": 2,
+            "skipped": false
+          },
+          {
+            "label": "LegalAuditLog 체인 검증",
+            "capture": "chain",
+            "output": {
+              "validHashes": true,
+              "prevLinks": true,
+              "logsCount": 5
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "audit logs=5",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 5,
+                "actual": 5
+              },
+              {
+                "type": "equals",
+                "label": "모든 log.hash가 doc.hash와 일치",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": true,
+                "actual": true
+              },
+              {
+                "type": "equals",
+                "label": "prevHash 체인이 끊김 없이 이어짐",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": true,
+                "actual": true
+              }
+            ],
+            "passed": true,
+            "durationMs": 2,
+            "skipped": false
+          },
+          {
+            "label": "KvicSubmission 패키지 확인",
+            "capture": "kvic",
+            "output": {
+              "exists": true,
+              "status": "UNSUBMITTED",
+              "schemaVersion": "v0.3-probe"
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "KvicSubmission 존재",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": true,
+                "actual": true
+              },
+              {
+                "type": "equals",
+                "label": "초기 status=UNSUBMITTED",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "UNSUBMITTED",
+                "actual": "UNSUBMITTED"
+              },
+              {
+                "type": "equals",
+                "label": "packageJson schemaVersion 보존",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "v0.3-probe",
+                "actual": "v0.3-probe"
+              }
+            ],
+            "passed": true,
+            "durationMs": 1,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 9,
+        "passedAssertions": 9,
+        "failedAssertions": 0,
+        "durationMs": 66,
+        "startedAt": "2026-05-18T10:43:07.533Z",
+        "completedAt": "2026-05-18T10:43:07.599Z",
+        "captures": {
+          "gp": {
+            "id": "cmpb2q72r0000hc5h2f3hnrn3",
+            "email": "probe-gp@igotfund.local"
+          },
+          "fund": {
+            "fundId": "cmpb2sjov0001hcmhr9xtztko",
+            "slug": "probe-fund-formation-fund-mpb2sjou",
+            "fundName": "probe-fund-formation-fund-mpb2sjou",
+            "docIds": [
+              "cmpb2sjoz0002hcmhfamyq5n2",
+              "cmpb2sjp40005hcmhcr8knvk7",
+              "cmpb2sjp50008hcmhoe8f2ink",
+              "cmpb2sjp6000bhcmhrtq4hclj",
+              "cmpb2sjp7000ehcmh8vsdc458"
+            ]
+          },
+          "docs": {
+            "count": 5,
+            "fundName": "probe-fund-formation-fund-mpb2sjou"
+          },
+          "chain": {
+            "validHashes": true,
+            "prevLinks": true,
+            "logsCount": 5
+          },
+          "kvic": {
+            "exists": true,
+            "status": "UNSUBMITTED",
+            "schemaVersion": "v0.3-probe"
+          }
+        }
+      },
+      {
+        "scenario": {
+          "name": "청약권유 — \"원금 보장\" critical 키워드 감지",
+          "description": "scanSuasionText가 \"원금 보장\"을 critical로 잡고 ok=false를 반환하는지 확인.\n위저드 Step6/server action 양쪽에서 이 함수에 의존하므로 회귀 시 즉시 결성 차단이 풀려버린다.\n",
+          "requires": [
+            "solicitation-scan"
+          ],
+          "tags": [
+            "p0",
+            "suasion",
+            "regulation"
+          ],
+          "steps": [
+            {
+              "label": "scan 호출 — 원금 보장 포함",
+              "act": {
+                "plugin": "fund-formation",
+                "driver": "scan-suasion",
+                "payload": {
+                  "text": "본 펀드는 원금 보장 약속을 드립니다."
+                }
+              },
+              "assert": [
+                {
+                  "type": "gt",
+                  "source": "$captures.scan.riskScore",
+                  "value": 29,
+                  "label": "riskScore ≥ 30 (critical 가중치)"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.scan.ok",
+                  "value": false,
+                  "label": "ok=false"
+                },
+                {
+                  "type": "jsonpath",
+                  "value": "critical",
+                  "path": "$.issues[0].severity",
+                  "label": "첫 issue가 critical"
+                }
+              ],
+              "capture": "scan"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "scan 호출 — 원금 보장 포함",
+            "capture": "scan",
+            "output": {
+              "riskScore": 35,
+              "ok": false,
+              "issues": [
+                {
+                  "phrase": "원금 보장",
+                  "start": 6,
+                  "end": 11,
+                  "severity": "critical",
+                  "reason": "\"원금 보장\" — 자본시장법상 금지 표현 (유사수신)"
+                }
+              ],
+              "suggestion": "강한 표현이 감지되었습니다. 수정 후 다시 검수하세요."
+            },
+            "assertions": [
+              {
+                "type": "gt",
+                "label": "riskScore ≥ 30 (critical 가중치)",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "> 29",
+                "actual": 35
+              },
+              {
+                "type": "equals",
+                "label": "ok=false",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": false,
+                "actual": false
+              },
+              {
+                "type": "jsonpath",
+                "label": "첫 issue가 critical",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": "critical",
+                "actual": "critical"
+              }
+            ],
+            "passed": true,
+            "durationMs": 1,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 3,
+        "passedAssertions": 3,
+        "failedAssertions": 0,
+        "durationMs": 1,
+        "startedAt": "2026-05-18T10:43:07.599Z",
+        "completedAt": "2026-05-18T10:43:07.600Z",
+        "captures": {
+          "scan": {
+            "riskScore": 35,
+            "ok": false,
+            "issues": [
+              {
+                "phrase": "원금 보장",
+                "start": 6,
+                "end": 11,
+                "severity": "critical",
+                "reason": "\"원금 보장\" — 자본시장법상 금지 표현 (유사수신)"
+              }
+            ],
+            "suggestion": "강한 표현이 감지되었습니다. 수정 후 다시 검수하세요."
+          }
+        }
+      },
+      {
+        "scenario": {
+          "name": "청약권유 — 일반 텍스트는 통과",
+          "description": "scanSuasionText가 일반 안내문에 대해 issues=0, ok=true를 반환해야 한다.\nfalse positive로 결성이 차단되면 GP UX 손상.\n",
+          "requires": [
+            "solicitation-scan"
+          ],
+          "tags": [
+            "p0",
+            "suasion"
+          ],
+          "steps": [
+            {
+              "label": "일반 안내문 스캔",
+              "act": {
+                "plugin": "fund-formation",
+                "driver": "scan-suasion",
+                "payload": {
+                  "text": "본 펀드는 AI Agent 도메인 분산투자 조합입니다. 약정·환매 제한은 약정서를 참고하세요."
+                }
+              },
+              "assert": [
+                {
+                  "type": "equals",
+                  "source": "$captures.scan.riskScore",
+                  "value": 0,
+                  "label": "riskScore=0"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.scan.ok",
+                  "value": true,
+                  "label": "ok=true"
+                },
+                {
+                  "type": "equals",
+                  "source": "$captures.scan.issues.length",
+                  "value": 0,
+                  "label": "issues=0"
+                }
+              ],
+              "capture": "scan"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "label": "일반 안내문 스캔",
+            "capture": "scan",
+            "output": {
+              "riskScore": 0,
+              "ok": true,
+              "issues": [],
+              "suggestion": "문제 없음 — 발송 가능"
+            },
+            "assertions": [
+              {
+                "type": "equals",
+                "label": "riskScore=0",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 0,
+                "actual": 0
+              },
+              {
+                "type": "equals",
+                "label": "ok=true",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": true,
+                "actual": true
+              },
+              {
+                "type": "equals",
+                "label": "issues=0",
+                "passed": true,
+                "score": 1,
+                "weight": 1,
+                "expected": 0,
+                "actual": 0
+              }
+            ],
+            "passed": true,
+            "durationMs": 0,
+            "skipped": false
+          }
+        ],
+        "passed": true,
+        "weightedScore": 1,
+        "totalAssertions": 3,
+        "passedAssertions": 3,
+        "failedAssertions": 0,
+        "durationMs": 0,
+        "startedAt": "2026-05-18T10:43:07.600Z",
+        "completedAt": "2026-05-18T10:43:07.600Z",
+        "captures": {
+          "scan": {
+            "riskScore": 0,
+            "ok": true,
+            "issues": [],
+            "suggestion": "문제 없음 — 발송 가능"
+          }
+        }
+      }
+    ],
+    "totalScenarios": 4,
+    "passed": 4,
+    "failed": 0,
+    "errored": 0,
+    "durationMs": 75,
+    "startedAt": "2026-05-18T10:43:07.525Z",
+    "completedAt": "2026-05-18T10:43:07.600Z"
+  },
+  "results": [
+    {
+      "scenario": {
+        "name": "49인 잔여석 → tone 매핑 임계 동작",
+        "description": "seatTone(remaining): remaining<=0 → danger, <=5 → warn, else success.\nWizardView 사이드바·Step6Recruit Pill·향후 compliance dashboard에서 공유.\n",
+        "requires": [
+          "49-counter"
+        ],
+        "tags": [
+          "p0",
+          "forty-nine",
+          "ui-contract"
+        ],
+        "steps": [
+          {
+            "label": "remaining=0 (한도 도달) → danger",
+            "act": {
+              "plugin": "fund-formation",
+              "driver": "compute-seat-tone",
+              "payload": {
+                "remaining": 0
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.t0.tone",
+                "value": "danger"
+              }
+            ],
+            "capture": "t0"
+          },
+          {
+            "label": "remaining=3 (임박) → warn",
+            "act": {
+              "plugin": "fund-formation",
+              "driver": "compute-seat-tone",
+              "payload": {
+                "remaining": 3
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.t3.tone",
+                "value": "warn"
+              }
+            ],
+            "capture": "t3"
+          },
+          {
+            "label": "remaining=5 (경계값) → warn",
+            "act": {
+              "plugin": "fund-formation",
+              "driver": "compute-seat-tone",
+              "payload": {
+                "remaining": 5
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.t5.tone",
+                "value": "warn"
+              }
+            ],
+            "capture": "t5"
+          },
+          {
+            "label": "remaining=10 (여유) → success",
+            "act": {
+              "plugin": "fund-formation",
+              "driver": "compute-seat-tone",
+              "payload": {
+                "remaining": 10
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.t10.tone",
+                "value": "success"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.t10.hardLimit",
+                "value": 49,
+                "label": "FORTY_NINE_HARD_LIMIT=49 상수 검증"
+              }
+            ],
+            "capture": "t10"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "remaining=0 (한도 도달) → danger",
+          "capture": "t0",
+          "output": {
+            "remaining": 0,
+            "tone": "danger",
+            "hardLimit": 49
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "equals(danger)",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "danger",
+              "actual": "danger"
+            }
+          ],
+          "passed": true,
+          "durationMs": 0,
+          "skipped": false
+        },
+        {
+          "label": "remaining=3 (임박) → warn",
+          "capture": "t3",
+          "output": {
+            "remaining": 3,
+            "tone": "warn",
+            "hardLimit": 49
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "equals(warn)",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "warn",
+              "actual": "warn"
+            }
+          ],
+          "passed": true,
+          "durationMs": 0,
+          "skipped": false
+        },
+        {
+          "label": "remaining=5 (경계값) → warn",
+          "capture": "t5",
+          "output": {
+            "remaining": 5,
+            "tone": "warn",
+            "hardLimit": 49
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "equals(warn)",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "warn",
+              "actual": "warn"
+            }
+          ],
+          "passed": true,
+          "durationMs": 2,
+          "skipped": false
+        },
+        {
+          "label": "remaining=10 (여유) → success",
+          "capture": "t10",
+          "output": {
+            "remaining": 10,
+            "tone": "success",
+            "hardLimit": 49
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "equals(success)",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "success",
+              "actual": "success"
+            },
+            {
+              "type": "equals",
+              "label": "FORTY_NINE_HARD_LIMIT=49 상수 검증",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 49,
+              "actual": 49
+            }
+          ],
+          "passed": true,
+          "durationMs": 0,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 5,
+      "passedAssertions": 5,
+      "failedAssertions": 0,
+      "durationMs": 8,
+      "startedAt": "2026-05-18T10:43:07.525Z",
+      "completedAt": "2026-05-18T10:43:07.533Z",
+      "captures": {
+        "t0": {
+          "remaining": 0,
+          "tone": "danger",
+          "hardLimit": 49
+        },
+        "t3": {
+          "remaining": 3,
+          "tone": "warn",
+          "hardLimit": 49
+        },
+        "t5": {
+          "remaining": 5,
+          "tone": "warn",
+          "hardLimit": 49
+        },
+        "t10": {
+          "remaining": 10,
+          "tone": "success",
+          "hardLimit": 49
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "결성 영속화 — Fund + 5 LegalDocument + 5 LegalAuditLog 체인 + KvicSubmission",
+        "description": "PRD v0.3 Step 9가 정의한 결성 산출물이 DB에 모두 떨어지는지 통합 검증.\n\n1. probe GP를 ensure (idempotent)\n2. seed-fund-with-docs 드라이버로 Fund + 5 LegalDocument + 5 LegalAuditLog (hash chain) + KvicSubmission 생성\n3. inspector로 docs 5개, audit 5개, prevHash 체인이 끊김 없이 연결, KVIC 1건/UNSUBMITTED 확인\n4. teardown으로 probe-marked rows 전수 정리\n",
+        "requires": [
+          "fund-formation",
+          "legal-audit-chain",
+          "kvic-package"
+        ],
+        "tags": [
+          "p0",
+          "persistence",
+          "integration",
+          "e2e"
+        ],
+        "setup": [
+          {
+            "plugin": "fund-formation",
+            "type": "cleanup-probe-funds"
+          },
+          {
+            "plugin": "fund-formation",
+            "type": "gp-fixture",
+            "as": "gp"
+          }
+        ],
+        "steps": [
+          {
+            "label": "Fund + LegalDocument*5 + AuditLog*5 + KvicSubmission 영속화",
+            "act": {
+              "plugin": "fund-formation",
+              "driver": "seed-fund-with-docs",
+              "payload": {
+                "gpEmail": "probe-gp@igotfund.local"
+              }
+            },
+            "assert": [
+              {
+                "type": "gt",
+                "source": "$captures.fund.fundId.length",
+                "value": 0,
+                "label": "fundId 존재"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.fund.docIds.length",
+                "value": 5,
+                "label": "5 LegalDocument 생성"
+              }
+            ],
+            "capture": "fund"
+          },
+          {
+            "label": "LegalDocument 5종 카운트",
+            "inspect": {
+              "plugin": "fund-formation",
+              "inspector": "count-legal-docs-for-fund",
+              "payload": {
+                "fundName": "$captures.fund.fundName"
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.docs.count",
+                "value": 5,
+                "label": "docs=5"
+              }
+            ],
+            "capture": "docs"
+          },
+          {
+            "label": "LegalAuditLog 체인 검증",
+            "inspect": {
+              "plugin": "fund-formation",
+              "inspector": "verify-audit-chain",
+              "payload": {
+                "fundName": "$captures.fund.fundName"
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.chain.logsCount",
+                "value": 5,
+                "label": "audit logs=5"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.chain.validHashes",
+                "value": true,
+                "label": "모든 log.hash가 doc.hash와 일치"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.chain.prevLinks",
+                "value": true,
+                "label": "prevHash 체인이 끊김 없이 이어짐"
+              }
+            ],
+            "capture": "chain"
+          },
+          {
+            "label": "KvicSubmission 패키지 확인",
+            "inspect": {
+              "plugin": "fund-formation",
+              "inspector": "count-kvic-for-fund",
+              "payload": {
+                "fundName": "$captures.fund.fundName"
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.kvic.exists",
+                "value": true,
+                "label": "KvicSubmission 존재"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.kvic.status",
+                "value": "UNSUBMITTED",
+                "label": "초기 status=UNSUBMITTED"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.kvic.schemaVersion",
+                "value": "v0.3-probe",
+                "label": "packageJson schemaVersion 보존"
+              }
+            ],
+            "capture": "kvic"
+          }
+        ],
+        "teardown": [
+          {
+            "plugin": "fund-formation",
+            "type": "cleanup-probe-funds"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "Fund + LegalDocument*5 + AuditLog*5 + KvicSubmission 영속화",
+          "capture": "fund",
+          "output": {
+            "fundId": "cmpb2sjov0001hcmhr9xtztko",
+            "slug": "probe-fund-formation-fund-mpb2sjou",
+            "fundName": "probe-fund-formation-fund-mpb2sjou",
+            "docIds": [
+              "cmpb2sjoz0002hcmhfamyq5n2",
+              "cmpb2sjp40005hcmhcr8knvk7",
+              "cmpb2sjp50008hcmhoe8f2ink",
+              "cmpb2sjp6000bhcmhrtq4hclj",
+              "cmpb2sjp7000ehcmh8vsdc458"
+            ]
+          },
+          "assertions": [
+            {
+              "type": "gt",
+              "label": "fundId 존재",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "> 0",
+              "actual": 25
+            },
+            {
+              "type": "equals",
+              "label": "5 LegalDocument 생성",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 5,
+              "actual": 5
+            }
+          ],
+          "passed": true,
+          "durationMs": 19,
+          "skipped": false
+        },
+        {
+          "label": "LegalDocument 5종 카운트",
+          "capture": "docs",
+          "output": {
+            "count": 5,
+            "fundName": "probe-fund-formation-fund-mpb2sjou"
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "docs=5",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 5,
+              "actual": 5
+            }
+          ],
+          "passed": true,
+          "durationMs": 2,
+          "skipped": false
+        },
+        {
+          "label": "LegalAuditLog 체인 검증",
+          "capture": "chain",
+          "output": {
+            "validHashes": true,
+            "prevLinks": true,
+            "logsCount": 5
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "audit logs=5",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 5,
+              "actual": 5
+            },
+            {
+              "type": "equals",
+              "label": "모든 log.hash가 doc.hash와 일치",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": true,
+              "actual": true
+            },
+            {
+              "type": "equals",
+              "label": "prevHash 체인이 끊김 없이 이어짐",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": true,
+              "actual": true
+            }
+          ],
+          "passed": true,
+          "durationMs": 2,
+          "skipped": false
+        },
+        {
+          "label": "KvicSubmission 패키지 확인",
+          "capture": "kvic",
+          "output": {
+            "exists": true,
+            "status": "UNSUBMITTED",
+            "schemaVersion": "v0.3-probe"
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "KvicSubmission 존재",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": true,
+              "actual": true
+            },
+            {
+              "type": "equals",
+              "label": "초기 status=UNSUBMITTED",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "UNSUBMITTED",
+              "actual": "UNSUBMITTED"
+            },
+            {
+              "type": "equals",
+              "label": "packageJson schemaVersion 보존",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "v0.3-probe",
+              "actual": "v0.3-probe"
+            }
+          ],
+          "passed": true,
+          "durationMs": 1,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 9,
+      "passedAssertions": 9,
+      "failedAssertions": 0,
+      "durationMs": 66,
+      "startedAt": "2026-05-18T10:43:07.533Z",
+      "completedAt": "2026-05-18T10:43:07.599Z",
+      "captures": {
+        "gp": {
+          "id": "cmpb2q72r0000hc5h2f3hnrn3",
+          "email": "probe-gp@igotfund.local"
+        },
+        "fund": {
+          "fundId": "cmpb2sjov0001hcmhr9xtztko",
+          "slug": "probe-fund-formation-fund-mpb2sjou",
+          "fundName": "probe-fund-formation-fund-mpb2sjou",
+          "docIds": [
+            "cmpb2sjoz0002hcmhfamyq5n2",
+            "cmpb2sjp40005hcmhcr8knvk7",
+            "cmpb2sjp50008hcmhoe8f2ink",
+            "cmpb2sjp6000bhcmhrtq4hclj",
+            "cmpb2sjp7000ehcmh8vsdc458"
+          ]
+        },
+        "docs": {
+          "count": 5,
+          "fundName": "probe-fund-formation-fund-mpb2sjou"
+        },
+        "chain": {
+          "validHashes": true,
+          "prevLinks": true,
+          "logsCount": 5
+        },
+        "kvic": {
+          "exists": true,
+          "status": "UNSUBMITTED",
+          "schemaVersion": "v0.3-probe"
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "청약권유 — \"원금 보장\" critical 키워드 감지",
+        "description": "scanSuasionText가 \"원금 보장\"을 critical로 잡고 ok=false를 반환하는지 확인.\n위저드 Step6/server action 양쪽에서 이 함수에 의존하므로 회귀 시 즉시 결성 차단이 풀려버린다.\n",
+        "requires": [
+          "solicitation-scan"
+        ],
+        "tags": [
+          "p0",
+          "suasion",
+          "regulation"
+        ],
+        "steps": [
+          {
+            "label": "scan 호출 — 원금 보장 포함",
+            "act": {
+              "plugin": "fund-formation",
+              "driver": "scan-suasion",
+              "payload": {
+                "text": "본 펀드는 원금 보장 약속을 드립니다."
+              }
+            },
+            "assert": [
+              {
+                "type": "gt",
+                "source": "$captures.scan.riskScore",
+                "value": 29,
+                "label": "riskScore ≥ 30 (critical 가중치)"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.scan.ok",
+                "value": false,
+                "label": "ok=false"
+              },
+              {
+                "type": "jsonpath",
+                "value": "critical",
+                "path": "$.issues[0].severity",
+                "label": "첫 issue가 critical"
+              }
+            ],
+            "capture": "scan"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "scan 호출 — 원금 보장 포함",
+          "capture": "scan",
+          "output": {
+            "riskScore": 35,
+            "ok": false,
+            "issues": [
+              {
+                "phrase": "원금 보장",
+                "start": 6,
+                "end": 11,
+                "severity": "critical",
+                "reason": "\"원금 보장\" — 자본시장법상 금지 표현 (유사수신)"
+              }
+            ],
+            "suggestion": "강한 표현이 감지되었습니다. 수정 후 다시 검수하세요."
+          },
+          "assertions": [
+            {
+              "type": "gt",
+              "label": "riskScore ≥ 30 (critical 가중치)",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "> 29",
+              "actual": 35
+            },
+            {
+              "type": "equals",
+              "label": "ok=false",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": false,
+              "actual": false
+            },
+            {
+              "type": "jsonpath",
+              "label": "첫 issue가 critical",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": "critical",
+              "actual": "critical"
+            }
+          ],
+          "passed": true,
+          "durationMs": 1,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 3,
+      "passedAssertions": 3,
+      "failedAssertions": 0,
+      "durationMs": 1,
+      "startedAt": "2026-05-18T10:43:07.599Z",
+      "completedAt": "2026-05-18T10:43:07.600Z",
+      "captures": {
+        "scan": {
+          "riskScore": 35,
+          "ok": false,
+          "issues": [
+            {
+              "phrase": "원금 보장",
+              "start": 6,
+              "end": 11,
+              "severity": "critical",
+              "reason": "\"원금 보장\" — 자본시장법상 금지 표현 (유사수신)"
+            }
+          ],
+          "suggestion": "강한 표현이 감지되었습니다. 수정 후 다시 검수하세요."
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "청약권유 — 일반 텍스트는 통과",
+        "description": "scanSuasionText가 일반 안내문에 대해 issues=0, ok=true를 반환해야 한다.\nfalse positive로 결성이 차단되면 GP UX 손상.\n",
+        "requires": [
+          "solicitation-scan"
+        ],
+        "tags": [
+          "p0",
+          "suasion"
+        ],
+        "steps": [
+          {
+            "label": "일반 안내문 스캔",
+            "act": {
+              "plugin": "fund-formation",
+              "driver": "scan-suasion",
+              "payload": {
+                "text": "본 펀드는 AI Agent 도메인 분산투자 조합입니다. 약정·환매 제한은 약정서를 참고하세요."
+              }
+            },
+            "assert": [
+              {
+                "type": "equals",
+                "source": "$captures.scan.riskScore",
+                "value": 0,
+                "label": "riskScore=0"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.scan.ok",
+                "value": true,
+                "label": "ok=true"
+              },
+              {
+                "type": "equals",
+                "source": "$captures.scan.issues.length",
+                "value": 0,
+                "label": "issues=0"
+              }
+            ],
+            "capture": "scan"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "label": "일반 안내문 스캔",
+          "capture": "scan",
+          "output": {
+            "riskScore": 0,
+            "ok": true,
+            "issues": [],
+            "suggestion": "문제 없음 — 발송 가능"
+          },
+          "assertions": [
+            {
+              "type": "equals",
+              "label": "riskScore=0",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 0,
+              "actual": 0
+            },
+            {
+              "type": "equals",
+              "label": "ok=true",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": true,
+              "actual": true
+            },
+            {
+              "type": "equals",
+              "label": "issues=0",
+              "passed": true,
+              "score": 1,
+              "weight": 1,
+              "expected": 0,
+              "actual": 0
+            }
+          ],
+          "passed": true,
+          "durationMs": 0,
+          "skipped": false
+        }
+      ],
+      "passed": true,
+      "weightedScore": 1,
+      "totalAssertions": 3,
+      "passedAssertions": 3,
+      "failedAssertions": 0,
+      "durationMs": 0,
+      "startedAt": "2026-05-18T10:43:07.600Z",
+      "completedAt": "2026-05-18T10:43:07.600Z",
+      "captures": {
+        "scan": {
+          "riskScore": 0,
+          "ok": true,
+          "issues": [],
+          "suggestion": "문제 없음 — 발송 가능"
+        }
+      }
+    }
+  ],
+  "manifest": {
+    "relPaths": [
+      "forty-nine/01-seat-tone-thresholds.yaml",
+      "persistence/01-fund-creation-end-to-end.yaml",
+      "suasion/01-blocks-critical.yaml",
+      "suasion/02-allows-clean.yaml"
+    ],
+    "concurrency": 1
+  }
+}
